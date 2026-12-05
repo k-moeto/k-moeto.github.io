@@ -3,10 +3,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const projectsOrigin = '';
   const onVercel = location.hostname.endsWith('.vercel.app');
   const projectsLink = document.querySelector('#projects-link');
-  const projectsNav = document.querySelector('#projects-nav');
-  if ((onVercel || projectsOrigin) && projectsLink && projectsNav) {
+  if ((onVercel || projectsOrigin) && projectsLink) {
     projectsLink.href = (onVercel ? '' : projectsOrigin) + '/projects';
-    projectsNav.hidden = false;
   }
   const TAG_POOL = [
     'h1', 'h2', 'h3',
