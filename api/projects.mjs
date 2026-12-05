@@ -5,13 +5,13 @@ import { day, escape, sealed, unseal, sessionActive, gallery, safePath } from '.
 
 const profile = 'https://k-moeto.github.io/';
 const siteNav = '<nav class="site-nav" aria-label="ページ切り替え"><a href="'+profile+'">プロフィール</a><span class="site-nav-sep" aria-hidden="true">/</span><a href="/projects" aria-current="page">プロジェクト</a></nav>';
-const requestForm = '<form class="access-form" method="post" action="/projects/request"><label><span class="access-label-text" data-randomize>お名前</span><input name="name" autocomplete="name" maxlength="100" required></label><label><span class="access-label-text" data-randomize>メールアドレス</span><input type="email" name="email" autocomplete="email" maxlength="254" required></label><button>閲覧を申請する</button></form>';
+const requestForm = '<form class="access-form" method="post" action="/projects/request"><label><span class="access-label-text" data-randomize>お名前</span><input type="text" name="name" autocomplete="name" maxlength="100" required></label><label><span class="access-label-text" data-randomize>メールアドレス</span><input type="email" name="email" autocomplete="email" maxlength="254" required></label><button>閲覧を申請する</button></form>';
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
 const uuidPattern = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 function page(res, status, body) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.end('<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Projects | 川西 萌登</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&display=swap"><link rel="stylesheet" href="/style.css?v=4"><link rel="stylesheet" href="/projects.css?v=2"></head><body class="projects-page">'+siteNav+'<main id="main-content">'+body+'</main><script src="/main.js?v=5" defer></script></body></html>');
+  res.end('<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Projects | 川西 萌登</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&display=swap"><link rel="stylesheet" href="/style.css?v=4"><link rel="stylesheet" href="/projects.css?v=3"></head><body class="projects-page">'+siteNav+'<main id="main-content">'+body+'</main><script src="/main.js?v=5" defer></script></body></html>');
 }
 function confirmForm(action, token, label) {
   return '<form class="access-form" method="post" action="/projects/'+action+'"><input type="hidden" name="token" value="'+escape(token)+'"><button>'+label+'</button></form>';

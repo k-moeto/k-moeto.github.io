@@ -66,12 +66,12 @@ body.projects-page {
     width: 100%;
     max-width: 460px;
     margin: 24px 0 40px;
-    padding: 28px 24px;
-    border: 1px solid var(--border-color);
-    background: var(--background-color);
+    padding: 0;
+    border: none;
+    background: transparent;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 20px;
 }
 
 .projects-page .access-form fieldset {
@@ -112,12 +112,11 @@ body.projects-page {
     overflow-wrap: anywhere;
 }
 
-.projects-page .access-form input[type="text"],
-.projects-page .access-form input[type="password"],
-.projects-page .access-form input[type="email"],
-.projects-page .access-form input[type="search"],
+.projects-page .access-form input:not([type="hidden"]):not([type="submit"]),
 .projects-page .access-form textarea,
 .projects-page .access-form select {
+    appearance: none;
+    -webkit-appearance: none;
     position: relative;
     z-index: 1;
     width: 100%;
@@ -125,18 +124,19 @@ body.projects-page {
     font-size: 0.95em;
     line-height: 1.6;
     color: var(--primary-color);
-    background: var(--background-color);
-    border: 1px solid var(--border-color);
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--secondary-color);
     border-radius: 0;
-    padding: 10px 12px;
+    padding: 8px 0;
     transition: border-color 0.2s;
 }
 
-.projects-page .access-form input:focus,
+.projects-page .access-form input:not([type="hidden"]):not([type="submit"]):focus,
 .projects-page .access-form textarea:focus,
 .projects-page .access-form select:focus {
     outline: none;
-    border-color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
 }
 
 .projects-page .access-form button,
@@ -505,7 +505,7 @@ body.projects-page {
 
     .projects-page .access-form {
         max-width: 100%;
-        padding: 20px 16px;
+        padding: 0;
         margin: 16px 0 28px;
     }
 
