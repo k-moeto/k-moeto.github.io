@@ -39,6 +39,9 @@ export function gallery(projects) {
     const title = escape(project.title);
     const assets = (project.media || []).filter(m => safePath(m.path));
     const cover = safePath(project.thumbnail) ? project.thumbnail : assets[0]?.path;
+    const ratio = ['4:3', '1:1', '3:4'].includes(project.thumbnailRatio)
+      ? ' data-thumbnail-ratio="'+project.thumbnailRatio+'"'
+      : '';
     const coverUrl = '/projects/media?file=' + encodeURIComponent(cover);
     const thumbnail = !cover ? '<span>'+title+'</span>'
       : /\.(mp4|webm|mov)$/i.test(cover)
@@ -51,7 +54,7 @@ export function gallery(projects) {
         ? '<video controls playsinline preload="none" aria-label="'+escape(m.alt)+'" src="'+src+'"></video>'
         : '<img loading="lazy" alt="'+escape(m.alt)+'" src="'+src+'">';
     }).join('');
-    return '<button type="button" class="project-thumb" aria-haspopup="dialog" aria-controls="'+id+'" aria-label="'+title+'">'+thumbnail+'</button>'+
+    return '<button type="button" class="project-thumb"'+ratio+' aria-haspopup="dialog" aria-controls="'+id+'" aria-label="'+title+'">'+thumbnail+'</button>'+
       '<dialog class="project-dialog" id="'+id+'" aria-labelledby="'+id+'-title">'+
       '<button type="button" class="project-close" autofocus aria-label="閉じる">×</button>'+
       '<article class="project"><h2 id="'+id+'-title">'+title+'</h2><dl class="project-fields">'+fields+'</dl><div class="project-media">'+media+'</div></article></dialog>';

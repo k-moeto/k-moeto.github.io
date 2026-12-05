@@ -78,3 +78,12 @@ test('media and project fields render safely, random order preserves items', () 
   const items = [1,2,3,4];
   assert.deepEqual(shuffle(items).sort(),items);
 });
+
+test('thumbnail proportions are limited to the supported project settings', () => {
+  for (const ratio of ['4:3', '1:1', '3:4']) {
+    assert.ok(gallery([{thumbnailRatio: ratio}]).includes('data-thumbnail-ratio="'+ratio+'"'));
+  }
+  for (const ratio of [undefined, '16:9', '2:1', {}, '"><script>']) {
+    assert.doesNotMatch(gallery([{thumbnailRatio: ratio}]), /data-thumbnail-ratio/);
+  }
+});
