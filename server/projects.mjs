@@ -33,14 +33,28 @@ export function safePath(path) {
   return typeof path === 'string' && /^media\/(?:[\w-]+\/)*[\w.-]+\.(?:jpg|jpeg|png|webp|avif|gif|mp4|webm|mov)$/i.test(path);
 }
 export function gallery(projects) {
-  return shuffle(projects).map(project => {
+  if (!projects.length) return '<p>公開中のプロジェクトはありません。</p>';
+  const cards = shuffle(projects).map((project, index) => {
+    const id = 'project-' + index;
+    const title = escape(project.title);
+    const assets = (project.media || []).filter(m => safePath(m.path));
+    const cover = safePath(project.thumbnail) ? project.thumbnail : assets[0]?.path;
+    const coverUrl = '/projects/media?file=' + encodeURIComponent(cover);
+    const thumbnail = !cover ? '<span>'+title+'</span>'
+      : /\.(mp4|webm|mov)$/i.test(cover)
+        ? '<video muted playsinline preload="metadata" aria-hidden="true" src="'+coverUrl+'#t=0.1"></video>'
+        : '<img loading="lazy" alt="" src="'+coverUrl+'">';
     const fields = ['client','role','description'].map(k => '<dt>'+k+'</dt><dd>'+escape(project[k])+'</dd>').join('');
-    const media = (project.media || []).filter(m => safePath(m.path)).map(m => {
+    const media = assets.map(m => {
       const src = '/projects/media?file=' + encodeURIComponent(m.path);
       return /\.(mp4|webm|mov)$/i.test(m.path)
-        ? '<video controls playsinline preload="metadata" aria-label="'+escape(m.alt)+'" src="'+src+'"></video>'
+        ? '<video controls playsinline preload="none" aria-label="'+escape(m.alt)+'" src="'+src+'"></video>'
         : '<img loading="lazy" alt="'+escape(m.alt)+'" src="'+src+'">';
     }).join('');
-    return '<article class="project"><h2>'+escape(project.title)+'</h2><dl class="project-fields">'+fields+'</dl><div class="project-media">'+media+'</div></article>';
-  }).join('') || '<p>公開中のプロジェクトはありません。</p>';
+    return '<button type="button" class="project-thumb" aria-haspopup="dialog" aria-controls="'+id+'" aria-label="'+title+'">'+thumbnail+'</button>'+
+      '<dialog class="project-dialog" id="'+id+'" aria-labelledby="'+id+'-title">'+
+      '<button type="button" class="project-close" autofocus aria-label="閉じる">×</button>'+
+      '<article class="project"><h2 id="'+id+'-title">'+title+'</h2><dl class="project-fields">'+fields+'</dl><div class="project-media">'+media+'</div></article></dialog>';
+  });
+  return '<div class="project-grid">'+cards.join('')+'</div><script src="/projects-ui.js" defer></script>';
 }

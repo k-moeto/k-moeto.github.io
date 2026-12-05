@@ -1,5 +1,5 @@
 {
-  "buildCommand": "mkdir -p public && cp index.html main.js style.css projects.css IMG_1392.JPG public/",
+  "buildCommand": "mkdir -p public && cp index.html main.js style.css projects.css projects-ui.js IMG_1392.JPG public/",
   "outputDirectory": "public",
   "rewrites": [
     { "source": "/projects", "destination": "/api/projects" },

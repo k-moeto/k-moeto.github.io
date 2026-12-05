@@ -66,8 +66,14 @@ test('approval, single-use entry, private gallery and deadlines', async t => {
 test('media and project fields render safely, random order preserves items', () => {
   const html = gallery([{title:'<test>',client:'Client',role:'Role',description:'Text',media:[{path:'media/x.gif'},{path:'media/x.mp4'}]}]);
   assert.match(html,/&lt;test&gt;/);
+  assert.match(html,/<button[^>]*aria-controls="project-0"/);
+  assert.match(html,/<dialog[^>]*id="project-0"[^>]*aria-labelledby="project-0-title"/);
   assert.match(html,/<video controls/);
   assert.match(html,/<img loading/);
+  const withCover = gallery([{title:'Cover',thumbnail:'media/cover.webp',media:[{path:'media/clip.mp4'}]}]);
+  assert.match(withCover,/<button[^>]*><img[^>]*media%2Fcover.webp[^>]*><\/button>/);
+  assert.match(withCover,/<video[^>]*media%2Fclip.mp4/);
+  assert.match(gallery([{title:'No media'}]),/<span>No media<\/span>/);
   assert.equal(safePath('media/../projects.json'),false);
   const items = [1,2,3,4];
   assert.deepEqual(shuffle(items).sort(),items);

@@ -32,6 +32,7 @@
     "title": "プロジェクト名",
     "role": "担当領域",
     "description": "概要",
+    "thumbnail": "media/project-01/main.jpg",
     "media": [
       { "path": "media/project-01/main.jpg", "alt": "キービジュアル" },
       { "path": "media/project-01/motion.gif", "alt": "モーションの抜粋" },
@@ -42,6 +43,8 @@
 ```
 
 素材パスには半角英数字・ハイフン・アンダースコアを使います。作品の表示順はアクセスごとにシャッフルし、各作品内の素材は登録順で表示します。
+
+`thumbnail` を省くと先頭の素材が一覧に表示されます。素材のない作品は、作品名のタイルから詳細を開けます。
 
 ## 閲覧期限と検証
 
