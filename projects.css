@@ -296,7 +296,7 @@ body.projects-page {
 .projects-page .project-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 8px;
+    gap: 1px;
     width: 100%;
     margin: 0;
 }
@@ -503,7 +503,6 @@ body.projects-page {
 
     .projects-page .project-grid {
         grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-        gap: 6px;
     }
 
     .projects-page .project-thumb > span {
