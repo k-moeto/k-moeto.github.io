@@ -46,7 +46,7 @@ body.projects-page {
     margin: 0;
 }
 
-.projects-page nav {
+.projects-page nav:not(.site-nav) {
     margin-bottom: 24px;
     font-size: 0.85em;
     color: var(--secondary-color);

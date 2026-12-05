@@ -56,8 +56,13 @@ test('approval, single-use entry, private gallery and deadlines', async t => {
   const cookie = entry.headers['Set-Cookie'];
   assert.match(cookie,/Max-Age=86400/);
   assert.equal((await call('POST','/projects/enter',{token:invite})).statusCode,410);
-  assert.match((await call('GET','/projects',{},cookie)).text,/Test project/);
-  assert.doesNotMatch((await call('GET','/projects')).text,/Test project/);
+  const galleryHtml = (await call('GET','/projects',{},cookie)).text;
+  const requestHtml = (await call('GET','/projects')).text;
+  assert.match(galleryHtml,/Test project/);
+  assert.doesNotMatch(requestHtml,/Test project/);
+  for (const html of [requestHtml, galleryHtml]) {
+    assert.match(html,/<nav class="site-nav"[^>]*><a href="https:\/\/k-moeto\.github\.io\/">プロフィール<\/a><a href="\/projects" aria-current="page">プロジェクト<\/a><\/nav>/);
+  }
   const end = Number(cookie.split('=')[1].split('.')[0]);
   assert.equal(sessionActive(process.env.PROJECTS_SECRET,cookie,end-1),true);
   assert.equal(sessionActive(process.env.PROJECTS_SECRET,cookie,end),false);
