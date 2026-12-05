@@ -107,9 +107,12 @@ test('thumbnail proportions are limited to the supported project settings', () =
 
 test('main.js randomizes text spans on projects page without profile elements and index.html nav includes separator', async () => {
   const indexHtml = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(indexHtml, /<nav id="projects-nav" class="site-nav"[^>]*>[\s\S]*<a href="\.\/" aria-current="page">プロフィール<\/a>\s*<span class="site-nav-sep" aria-hidden="true">\/<\/span>\s*<a href="\/projects" id="projects-link">プロジェクト<\/a>[\s\S]*<\/nav>/);
+  assert.match(indexHtml, /<nav id="projects-nav" class="site-nav"[^>]*>[\s\S]*<a href="\.\/" aria-current="page">プロフィール<\/a>\s*<span class="site-nav-sep" aria-hidden="true">\/<\/span>\s*<a href="\.\/projects\/" id="projects-link">プロジェクト<\/a>[\s\S]*<\/nav>/);
   assert.match(indexHtml, /style\.css\?v=4/);
-  assert.match(indexHtml, /main\.js\?v=5/);
+  assert.match(indexHtml, /main\.js\?v=6/);
+  assert.doesNotMatch(indexHtml, /<nav[^>]*\bhidden\b/);
+  const pending = await readFile(new URL('../projects/index.html', import.meta.url), 'utf8');
+  assert.match(pending, /閲覧申請の受付は準備中です/);
 
   const mainJs = await readFile(new URL('../main.js', import.meta.url), 'utf8');
   const makeEl = () => ({
