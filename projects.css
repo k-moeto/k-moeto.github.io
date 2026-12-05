@@ -58,20 +58,20 @@ body.projects-page {
 
 /* --- アクセスフォーム --- */
 .projects-page .access-intro {
-    margin: 0 0 24px;
+    margin: 0;
+    color: var(--primary-color);
     overflow-wrap: anywhere;
 }
 
 .projects-page .access-form {
     width: 100%;
-    max-width: 460px;
-    margin: 24px 0 40px;
+    margin: 0 0 40px;
     padding: 0;
     border: none;
     background: transparent;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 24px;
 }
 
 .projects-page .access-form fieldset {
@@ -93,13 +93,15 @@ body.projects-page {
     padding: 0;
 }
 
-.projects-page .access-form p {
+.projects-page .access-form p:not(.access-intro) {
     margin: 0;
     color: var(--secondary-color);
 }
 
 .projects-page .access-form label {
     display: block;
+    width: 100%;
+    max-width: 460px;
     font-size: 0.85em;
     color: var(--secondary-color);
     letter-spacing: 0.04em;
@@ -126,7 +128,8 @@ body.projects-page {
     color: var(--primary-color);
     background: transparent;
     border: none;
-    border-bottom: 1px solid var(--secondary-color);
+    border-bottom: 1px solid rgba(44, 44, 44, 0.2);
+    border-bottom: 1px solid color-mix(in srgb, var(--primary-color) 20%, transparent);
     border-radius: 0;
     padding: 8px 0;
     transition: border-color 0.2s;
@@ -136,7 +139,8 @@ body.projects-page {
 .projects-page .access-form textarea:focus,
 .projects-page .access-form select:focus {
     outline: none;
-    border-bottom-color: var(--primary-color);
+    border-bottom-color: rgba(44, 44, 44, 0.7);
+    border-bottom-color: color-mix(in srgb, var(--primary-color) 70%, transparent);
 }
 
 .projects-page .access-form button,
@@ -506,7 +510,11 @@ body.projects-page {
     .projects-page .access-form {
         max-width: 100%;
         padding: 0;
-        margin: 16px 0 28px;
+        margin: 0 0 28px;
+    }
+
+    .projects-page .access-form label {
+        max-width: 100%;
     }
 
     .projects-page .access-form button,

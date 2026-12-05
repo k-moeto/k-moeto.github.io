@@ -1,17 +1,24 @@
 import { randomBytes, createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import { day, escape, sealed, unseal, sessionActive, gallery, safePath } from '../server/projects.mjs';
+import { day, escape, sealed, unseal, sessionActive, gallery, shuffle, safePath } from '../server/projects.mjs';
 
 const profile = 'https://k-moeto.github.io/';
 const siteNav = '<nav class="site-nav" aria-label="ページ切り替え"><a href="'+profile+'">プロフィール</a><span class="site-nav-sep" aria-hidden="true">/</span><a href="/projects" aria-current="page">プロジェクト</a></nav>';
-const requestForm = '<form class="access-form" method="post" action="/projects/request"><label><span class="access-label-text" data-randomize>お名前</span><input type="text" name="name" autocomplete="name" maxlength="100" required></label><label><span class="access-label-text" data-randomize>メールアドレス</span><input type="email" name="email" autocomplete="email" maxlength="254" required></label><button>閲覧を申請する</button></form>';
+function requestForm() {
+  const items = [
+    '<p class="access-intro" data-randomize>過去のプロジェクトの閲覧をご希望の方は下記よりお名前とメールアドレスを入力ください。承認後、メールにて閲覧可能なリンクをお送りします。</p>',
+    '<label><span class="access-label-text" data-randomize>お名前</span><input type="text" name="name" autocomplete="name" maxlength="100" required></label>',
+    '<label><span class="access-label-text" data-randomize>メールアドレス</span><input type="email" name="email" autocomplete="email" maxlength="254" required></label>',
+  ];
+  return '<form class="access-form" method="post" action="/projects/request">' + shuffle(items).join('') + '<button>閲覧を申請する</button></form>';
+}
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
 const uuidPattern = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 function page(res, status, body) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.end('<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Projects | 川西 萌登</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&display=swap"><link rel="stylesheet" href="/style.css?v=4"><link rel="stylesheet" href="/projects.css?v=3"></head><body class="projects-page">'+siteNav+'<main id="main-content">'+body+'</main><script src="/main.js?v=5" defer></script></body></html>');
+  res.end('<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Projects | 川西 萌登</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&display=swap"><link rel="stylesheet" href="/style.css?v=4"><link rel="stylesheet" href="/projects.css?v=4"></head><body class="projects-page">'+siteNav+'<main id="main-content">'+body+'</main><script src="/main.js?v=5" defer></script></body></html>');
 }
 function confirmForm(action, token, label) {
   return '<form class="access-form" method="post" action="/projects/'+action+'"><input type="hidden" name="token" value="'+escape(token)+'"><button>'+label+'</button></form>';
@@ -42,7 +49,7 @@ export default async function handler(req, res) {
     const active = sessionActive(key,req.headers.cookie,now);
     if (req.method === 'GET') {
       if (!action) {
-        if (!active) return page(res,200,'<p class="access-intro" data-randomize>過去のプロジェクトの閲覧をご希望の方は下記よりお名前とメールアドレスを入力ください。承認後、メールにて閲覧可能なリンクをお送りします。</p>'+requestForm);
+        if (!active) return page(res,200,requestForm());
         const manifest = await checked(storage+'projects.json',{headers});
         return page(res,200,gallery(await manifest.json()));
       }
@@ -71,7 +78,7 @@ export default async function handler(req, res) {
     if (action === 'request') {
       const name = String(body.name || '').trim();
       const email = String(body.email || '').trim().toLowerCase();
-      if (!name || name.length > 100 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return page(res,400,'<p>名前とメールアドレスを確認してください。</p>'+requestForm);
+      if (!name || name.length > 100 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return page(res,400,'<p>名前とメールアドレスを確認してください。</p>'+requestForm());
       const token = randomBytes(32).toString('base64url');
       const digest = createHash('sha256').update(token).digest('hex');
       const result = await rpc('request_projects',{recipient:email,digest});
