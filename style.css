@@ -39,9 +39,14 @@ body {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 12px 24px;
+    gap: 12px 14px;
     font-size: 0.95em;
     letter-spacing: 0.05em;
+}
+
+.site-nav-sep {
+    color: var(--secondary-color);
+    user-select: none;
 }
 
 .site-nav a {
@@ -245,7 +250,7 @@ footer {
 
     .site-nav {
         margin-bottom: 20px;
-        gap: 8px 20px;
+        gap: 8px 12px;
     }
 
     .site-nav a {

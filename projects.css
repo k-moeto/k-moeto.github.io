@@ -4,6 +4,7 @@ body.projects-page {
     flex-direction: column;
     justify-content: flex-start;
     align-items: center;
+    overflow-x: clip;
 }
 
 .projects-page [hidden] {
@@ -56,6 +57,11 @@ body.projects-page {
 }
 
 /* --- アクセスフォーム --- */
+.projects-page .access-intro {
+    margin: 0 0 24px;
+    overflow-wrap: anywhere;
+}
+
 .projects-page .access-form {
     width: 100%;
     max-width: 460px;
@@ -100,12 +106,20 @@ body.projects-page {
     margin-bottom: 4px;
 }
 
+.projects-page .access-form .access-label-text {
+    display: block;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
 .projects-page .access-form input[type="text"],
 .projects-page .access-form input[type="password"],
 .projects-page .access-form input[type="email"],
 .projects-page .access-form input[type="search"],
 .projects-page .access-form textarea,
 .projects-page .access-form select {
+    position: relative;
+    z-index: 1;
     width: 100%;
     font-family: inherit;
     font-size: 0.95em;

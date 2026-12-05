@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
 import { PGlite } from '@electric-sql/pglite';
 import handler from '../api/projects.mjs';
 import { gallery, safePath, sessionActive, shuffle } from '../server/projects.mjs';
@@ -56,12 +57,22 @@ test('approval, single-use entry, private gallery and deadlines', async t => {
   const cookie = entry.headers['Set-Cookie'];
   assert.match(cookie,/Max-Age=86400/);
   assert.equal((await call('POST','/projects/enter',{token:invite})).statusCode,410);
-  const galleryHtml = (await call('GET','/projects',{},cookie)).text;
-  const requestHtml = (await call('GET','/projects')).text;
+  const galleryRes = await call('GET','/projects',{},cookie);
+  const requestRes = await call('GET','/projects');
+  const galleryHtml = galleryRes.text;
+  const requestHtml = requestRes.text;
   assert.match(galleryHtml,/Test project/);
   assert.doesNotMatch(requestHtml,/Test project/);
+  assert.match(requestRes.headers['Content-Security-Policy'],/default-src 'self'/);
+  assert.match(requestHtml,/<p class="access-intro" data-randomize>過去のプロジェクトの閲覧をご希望の方は下記よりお名前とメールアドレスを入力ください。承認後、メールにて閲覧可能なリンクをお送りします。<\/p>/);
+  assert.match(requestHtml,/<label><span class="access-label-text" data-randomize>お名前<\/span><input[^>]*name="name"/);
+  assert.match(requestHtml,/<label><span class="access-label-text" data-randomize>メールアドレス<\/span><input[^>]*name="email"/);
   for (const html of [requestHtml, galleryHtml]) {
-    assert.match(html,/<nav class="site-nav"[^>]*><a href="https:\/\/k-moeto\.github\.io\/">プロフィール<\/a><a href="\/projects" aria-current="page">プロジェクト<\/a><\/nav>/);
+    assert.match(html,/<title>Projects \| 川西 萌登<\/title>/);
+    assert.doesNotMatch(html,/<header>/);
+    assert.doesNotMatch(html,/<h1>Projects<\/h1>/);
+    assert.match(html,/<nav class="site-nav"[^>]*><a href="https:\/\/k-moeto\.github\.io\/">プロフィール<\/a><span class="site-nav-sep" aria-hidden="true">\/<\/span><a href="\/projects" aria-current="page">プロジェクト<\/a><\/nav>/);
+    assert.match(html,/<script src="\/main\.js\?v=5" defer><\/script>/);
   }
   const end = Number(cookie.split('=')[1].split('.')[0]);
   assert.equal(sessionActive(process.env.PROJECTS_SECRET,cookie,end-1),true);
@@ -90,5 +101,40 @@ test('thumbnail proportions are limited to the supported project settings', () =
   }
   for (const ratio of [undefined, '16:9', '2:1', {}, '"><script>']) {
     assert.doesNotMatch(gallery([{thumbnailRatio: ratio}]), /data-thumbnail-ratio/);
+  }
+});
+
+test('main.js randomizes text spans on projects page without profile elements and index.html nav includes separator', async () => {
+  const indexHtml = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(indexHtml, /<nav id="projects-nav" class="site-nav"[^>]*>[\s\S]*<a href="\.\/" aria-current="page">プロフィール<\/a>\s*<span class="site-nav-sep" aria-hidden="true">\/<\/span>\s*<a href="\/projects" id="projects-link">プロジェクト<\/a>[\s\S]*<\/nav>/);
+  assert.match(indexHtml, /style\.css\?v=4/);
+  assert.match(indexHtml, /main\.js\?v=5/);
+
+  const mainJs = await readFile(new URL('../main.js', import.meta.url), 'utf8');
+  const makeEl = () => ({
+    attrs: {},
+    classes: new Set(),
+    style: {},
+    setAttribute(k, v) { this.attrs[k] = v; },
+    classList: { add(c) { this._owner.classes.add(c); } },
+  });
+  const targets = [makeEl(), makeEl(), makeEl()].map(el => { el.classList._owner = el; return el; });
+  let listener;
+  const context = {
+    location: { hostname: 'example.vercel.app' },
+    document: {
+      addEventListener(event, fn) { if (event === 'DOMContentLoaded') listener = fn; },
+      querySelector() { return null; },
+      querySelectorAll(selector) { return selector === '[data-randomize]' ? targets : []; }
+    }
+  };
+  vm.runInNewContext(mainJs, context);
+  assert.equal(typeof listener, 'function');
+  listener();
+  for (const el of targets) {
+    assert.match(el.attrs['data-tag-open'], /^<[a-z0-9]+>$/);
+    assert.match(el.attrs['data-tag-close'], /^<\/[a-z0-9]+>$/);
+    assert.ok(el.style.transform.startsWith('rotate('));
+    assert.ok(el.classes.size === 1);
   }
 });
