@@ -1,0 +1,361 @@
+/* --- Projects ページ追加スタイル（style.css 併用） --- */
+
+body.projects-page {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+.projects-page [hidden] {
+    display: none !important;
+}
+
+.projects-page #main-content {
+    margin: 0 auto;
+}
+
+.projects-page > header,
+.projects-page > nav,
+.projects-page > main,
+.projects-page > section,
+.projects-page > footer {
+    width: 100%;
+    max-width: 860px;
+}
+
+/* --- ページヘッダー / ナビゲーション --- */
+.projects-page header {
+    margin-bottom: 36px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.projects-page header h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.5em;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.05em;
+    margin: 0 0 6px;
+}
+
+.projects-page header p {
+    color: var(--secondary-color);
+    font-size: 0.9em;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.projects-page nav {
+    margin-bottom: 24px;
+    font-size: 0.85em;
+    color: var(--secondary-color);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+/* --- アクセスフォーム --- */
+.projects-page .access-form {
+    width: 100%;
+    max-width: 460px;
+    margin: 24px 0 40px;
+    padding: 28px 24px;
+    border: 1px solid var(--border-color);
+    background: var(--background-color);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.projects-page .access-form fieldset {
+    border: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.projects-page .access-form h2,
+.projects-page .access-form legend {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.05em;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    margin: 0;
+    padding: 0;
+}
+
+.projects-page .access-form p {
+    margin: 0;
+    color: var(--secondary-color);
+}
+
+.projects-page .access-form label {
+    display: block;
+    font-size: 0.85em;
+    color: var(--secondary-color);
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+}
+
+.projects-page .access-form input[type="text"],
+.projects-page .access-form input[type="password"],
+.projects-page .access-form input[type="email"],
+.projects-page .access-form input[type="search"],
+.projects-page .access-form textarea,
+.projects-page .access-form select {
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.95em;
+    line-height: 1.6;
+    color: var(--primary-color);
+    background: var(--background-color);
+    border: 1px solid var(--border-color);
+    border-radius: 0;
+    padding: 10px 12px;
+    transition: border-color 0.2s;
+}
+
+.projects-page .access-form input:focus,
+.projects-page .access-form textarea:focus,
+.projects-page .access-form select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.projects-page .access-form button,
+.projects-page .access-form input[type="submit"] {
+    align-self: flex-start;
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-family: inherit;
+    font-size: 0.9em;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    color: var(--background-color);
+    background: var(--primary-color);
+    border: 1px solid var(--primary-color);
+    border-radius: 0;
+    padding: 9px 24px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.projects-page .access-form button:hover,
+.projects-page .access-form input[type="submit"]:hover {
+    background: var(--background-color);
+    color: var(--primary-color);
+}
+
+.projects-page .access-form button:focus-visible,
+.projects-page .access-form input[type="submit"]:focus-visible {
+    outline: 1px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+.projects-page .access-form [role="alert"],
+.projects-page .access-form .error,
+.projects-page .access-form .access-error {
+    color: var(--accent-color);
+    font-size: 0.85em;
+}
+
+/* --- プロジェクト一覧・記事 --- */
+.projects-page .project {
+    padding: 36px 0;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.projects-page .project:first-of-type {
+    padding-top: 8px;
+}
+
+.projects-page .project:last-of-type {
+    border-bottom: none;
+}
+
+.projects-page .project h2 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.25em;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0.05em;
+    margin: 0;
+}
+
+.projects-page .project h3 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.05em;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    margin: 0;
+}
+
+.projects-page .project p {
+    margin: 0;
+}
+
+/* --- メディア（画像・動画） --- */
+.projects-page .project-media {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    width: 100%;
+}
+
+.projects-page .project-media figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.projects-page .project-media figcaption {
+    grid-column: 1 / -1;
+    font-size: 0.8em;
+    color: var(--secondary-color);
+    line-height: 1.6;
+}
+
+.projects-page .project-media figure figcaption {
+    grid-column: auto;
+}
+
+.projects-page .project-media img,
+.projects-page .project-media video {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 680px;
+    object-fit: contain;
+    background: var(--background-color);
+    border: 1px solid var(--border-color);
+}
+
+.projects-page .project-media a {
+    display: block;
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.projects-page .project-media a:hover {
+    background: transparent;
+}
+
+/* --- プロジェクト属性（定義リスト） --- */
+.projects-page .project-fields {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 10px 24px;
+    margin: 0;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.9em;
+    line-height: 1.8;
+}
+
+.projects-page .project-fields > div {
+    display: contents;
+}
+
+.projects-page .project-fields dt {
+    grid-column: 1;
+    color: var(--secondary-color);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    margin: 0;
+}
+
+.projects-page .project-fields dd {
+    grid-column: 2;
+    color: var(--primary-color);
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.projects-page .project-fields dd p {
+    font-size: 1em;
+    margin: 0 0 6px;
+}
+
+.projects-page .project-fields dd p:last-child {
+    margin-bottom: 0;
+}
+
+.projects-page .project-fields dd ul {
+    font-size: 1em;
+}
+
+/* --- レスポンシブ（モバイル対応） --- */
+@media (max-width: 600px) {
+    body.projects-page {
+        align-items: center;
+    }
+
+    .projects-page header {
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+    }
+
+    .projects-page header h1 {
+        font-size: 1.3em;
+    }
+
+    .projects-page .access-form {
+        max-width: 100%;
+        padding: 20px 16px;
+        margin: 16px 0 28px;
+    }
+
+    .projects-page .access-form button,
+    .projects-page .access-form input[type="submit"] {
+        width: 100%;
+        text-align: center;
+    }
+
+    .projects-page .project {
+        padding: 24px 0;
+        gap: 14px;
+    }
+
+    .projects-page .project h2 {
+        font-size: 1.1em;
+    }
+
+    .projects-page .project-media {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .projects-page .project-media img,
+    .projects-page .project-media video {
+        max-height: 70vh;
+    }
+
+    .projects-page .project-fields {
+        grid-template-columns: 1fr;
+        gap: 4px 0;
+        padding-top: 12px;
+    }
+
+    .projects-page .project-fields dt {
+        grid-column: 1;
+        margin-top: 10px;
+        font-size: 0.85em;
+    }
+
+    .projects-page .project-fields dt:first-child,
+    .projects-page .project-fields > div:first-child dt {
+        margin-top: 0;
+    }
+
+    .projects-page .project-fields dd {
+        grid-column: 1;
+    }
+}
