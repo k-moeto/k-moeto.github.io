@@ -1,11 +1,19 @@
 document.addEventListener('DOMContentLoaded', () => {
+  // Set the verified production URL here when the Projects deployment is ready.
+  const projectsOrigin = '';
+  const onVercel = location.hostname.endsWith('.vercel.app');
+  const projectsLink = document.querySelector('#projects-link');
+  const projectsNav = document.querySelector('#projects-nav');
+  if ((onVercel || projectsOrigin) && projectsLink && projectsNav) {
+    projectsLink.href = (onVercel ? '' : projectsOrigin) + '/projects';
+    projectsNav.hidden = false;
+  }
   const TAG_POOL = [
     'h1', 'h2', 'h3',
     'strong', 'b',
     'em', 'i',
     'mark',
     'small',
-    'del',
     'code',
     'blockquote',
     'sup', 'sub'

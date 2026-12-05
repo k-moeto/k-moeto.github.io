@@ -12,6 +12,10 @@
     box-sizing: border-box;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 body {
     font-family: 'Noto Serif JP', serif;
     font-size: 14px;
@@ -21,9 +25,51 @@ body {
     margin: 0;
     padding: 40px 20px;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    justify-content: flex-start;
     align-items: center;
     min-height: 100vh;
+}
+
+/* --- 共通ナビゲーション --- */
+.site-nav {
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 12px 14px;
+    font-size: 0.95em;
+    letter-spacing: 0.05em;
+}
+
+.site-nav-sep {
+    color: var(--secondary-color);
+    user-select: none;
+}
+
+.site-nav a {
+    color: var(--secondary-color);
+    border-bottom: 1px solid transparent;
+    padding: 2px 0;
+    transition: color 0.2s, border-color 0.2s;
+}
+
+.site-nav a:hover {
+    color: var(--primary-color);
+    background: transparent;
+    border-bottom-color: var(--secondary-color);
+}
+
+.site-nav a:focus-visible {
+    outline: 1px solid var(--primary-color);
+    outline-offset: 4px;
+}
+
+.site-nav a[aria-current="page"] {
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
 }
 
 /* --- メイン --- */
@@ -199,7 +245,16 @@ footer {
     body {
         padding: 20px 10px;
         font-size: 14px;
-        align-items: flex-start;
+        align-items: center;
+    }
+
+    .site-nav {
+        margin-bottom: 20px;
+        gap: 8px 12px;
+    }
+
+    .site-nav a {
+        padding: 4px 0;
     }
 
     .tag-h1 { font-size: 1.5em; }
