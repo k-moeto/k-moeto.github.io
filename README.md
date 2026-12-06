@@ -19,7 +19,7 @@
 | SUPABASE_URL | Supabase のプロジェクト URL |
 | SUPABASE_SERVICE_ROLE_KEY | 同プロジェクトのサーバー専用 service_role キー |
 
-5. 本番 URL で申請し、通知・承認・入室・メディア再生を確認します。`main.js` の `projectsOrigin` に確認済みの本番オリジンを設定して GitHub Pages に反映すると、プロフィールの Projects リンクが閲覧申請ページに接続されます。設定前は受付準備中の案内が開きます。Vercel のプロフィールでは同一オリジンの Projects に直接移動できます。
+5. 公開プロフィールと旧受付ページは https://k-moeto-portfolio.vercel.app/projects に接続しています。現在の通知先は Resend 登録者本人の Gmail です。承認後の入室案内は Muse から手動で送信します。
 
 ## 作品の追加
 
