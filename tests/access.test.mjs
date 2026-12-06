@@ -45,9 +45,11 @@ test('approval, single-use entry, private gallery and deadlines', async t => {
   const token = messages[0].text.split('token=')[1];
   await call('GET','/projects/approve?token='+token);
   assert.equal(messages.length,1);
-  await call('POST','/projects/approve',{token});
-  assert.deepEqual(messages[1].to,[applicant.email]);
-  const invite = messages[1].text.split('token=')[1];
+  const approval = await call('POST','/projects/approve',{token});
+  assert.equal(messages.length,1);
+  assert.match(approval.text,/readonly value="guest@example.org"/);
+  const invite = approval.text.match(/enter\?token=([^<]+)<\/textarea>/)[1];
+  assert.ok((await call('POST','/projects/approve',{token})).text.includes(invite));
   assert.equal((await call('GET','/projects/enter?token='+invite)).statusCode,200);
   await db.exec("update project_requests set approved_at = now() - interval '3 hours'");
   assert.equal((await call('POST','/projects/enter',{token:invite})).statusCode,410);
