@@ -50,7 +50,9 @@ test('approval, single-use entry, private gallery and deadlines', async t => {
   assert.match(approval.text,/readonly value="guest@example.org"/);
   const invite = approval.text.match(/enter\?token=([^<]+)<\/textarea>/)[1];
   assert.ok((await call('POST','/projects/approve',{token})).text.includes(invite));
-  assert.equal((await call('GET','/projects/enter?token='+invite)).statusCode,200);
+  const landing = await call('GET','/projects/enter?token='+invite);
+  assert.match(landing.text,/id="project-entry"/);
+  assert.doesNotMatch(landing.text,/Projects に入る/);
   await db.exec("update project_requests set approved_at = now() - interval '3 hours'");
   assert.equal((await call('POST','/projects/enter',{token:invite})).statusCode,410);
   await db.exec("update project_requests set approved_at = now() - interval '2 hours 59 minutes'");
@@ -58,6 +60,7 @@ test('approval, single-use entry, private gallery and deadlines', async t => {
   assert.equal(entry.statusCode,303);
   const cookie = entry.headers['Set-Cookie'];
   assert.match(cookie,/Max-Age=86400/);
+  assert.equal((await call('GET','/projects/enter?token='+invite,{},cookie)).headers.Location,'/projects');
   assert.equal((await call('POST','/projects/enter',{token:invite})).statusCode,410);
   const galleryRes = await call('GET','/projects',{},cookie);
   const requestRes = await call('GET','/projects');
