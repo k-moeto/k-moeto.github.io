@@ -61,6 +61,8 @@ test('approval, single-use entry, private gallery and deadlines', async t => {
   assert.equal((await call('POST','/projects/enter',{token:invite})).statusCode,410);
   const galleryRes = await call('GET','/projects',{},cookie);
   const requestRes = await call('GET','/projects');
+  // Native form POSTs need the origin, while URLs containing tokens must stay private.
+  assert.equal(requestRes.headers['Referrer-Policy'], 'strict-origin');
   const galleryHtml = galleryRes.text;
   const requestHtml = requestRes.text;
   assert.match(galleryHtml,/Test project/);
