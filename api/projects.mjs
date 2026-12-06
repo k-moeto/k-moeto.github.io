@@ -69,7 +69,7 @@ export default async function handler(req, res) {
         return;
       }
       const token = params.get('token');
-      if (action === 'approve' && tokenPattern.test(token || '')) return page(res,200,confirmForm(action,token,'閲覧を許可してメールを送る'));
+      if (action === 'approve' && tokenPattern.test(token || '')) return page(res,200,confirmForm(action,token,'閲覧を許可して入室リンクを作る'));
       if (action === 'enter' && uuidPattern.test(unseal(key,'invite',token) || '')) return page(res,200,confirmForm(action,token,'Projects に入る'));
       return invalid();
     }
@@ -99,8 +99,11 @@ export default async function handler(req, res) {
       if (!request) return invalid();
       const invite = sealed(key,'invite',request.id);
       const deadline = new Date(Date.parse(request.approved_at)+3*3600000).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'});
-      await send(request.email,'Projects の閲覧が承認されました','入室期限は '+deadline+'（日本時間）です。入室したブラウザで24時間閲覧できます。\n\n'+origin+'/projects/enter?token='+invite,request.id);
-      return page(res,200,'<p>入室リンクを送信しました。</p>');
+      const message = '入室期限は '+deadline+'（日本時間）です。入室したブラウザで24時間閲覧できます。\n\n'+origin+'/projects/enter?token='+invite;
+      return page(res,200,'<p>閲覧を承認しました。以下の内容を Muse から申請者に送ってください。</p>'+
+        '<div class="access-form"><label>宛先<input type="text" readonly value="'+escape(request.email)+'"></label>'+
+        '<label>件名<input type="text" readonly value="Projects の閲覧が承認されました"></label>'+
+        '<label>本文<textarea readonly rows="7">'+escape(message)+'</textarea></label></div>');
     }
     if (action === 'enter') {
       const id = unseal(key,'invite',body.token);

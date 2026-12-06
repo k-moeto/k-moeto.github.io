@@ -45,9 +45,11 @@ test('approval, single-use entry, private gallery and deadlines', async t => {
   const token = messages[0].text.split('token=')[1];
   await call('GET','/projects/approve?token='+token);
   assert.equal(messages.length,1);
-  await call('POST','/projects/approve',{token});
-  assert.deepEqual(messages[1].to,[applicant.email]);
-  const invite = messages[1].text.split('token=')[1];
+  const approval = await call('POST','/projects/approve',{token});
+  assert.equal(messages.length,1);
+  assert.match(approval.text,/readonly value="guest@example.org"/);
+  const invite = approval.text.match(/enter\?token=([^<]+)<\/textarea>/)[1];
+  assert.ok((await call('POST','/projects/approve',{token})).text.includes(invite));
   assert.equal((await call('GET','/projects/enter?token='+invite)).statusCode,200);
   await db.exec("update project_requests set approved_at = now() - interval '3 hours'");
   assert.equal((await call('POST','/projects/enter',{token:invite})).statusCode,410);
@@ -107,12 +109,12 @@ test('thumbnail proportions are limited to the supported project settings', () =
 
 test('main.js randomizes text spans on projects page without profile elements and index.html nav includes separator', async () => {
   const indexHtml = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(indexHtml, /<nav id="projects-nav" class="site-nav"[^>]*>[\s\S]*<a href="\.\/" aria-current="page">プロフィール<\/a>\s*<span class="site-nav-sep" aria-hidden="true">\/<\/span>\s*<a href="\.\/projects\/" id="projects-link">プロジェクト<\/a>[\s\S]*<\/nav>/);
+  assert.match(indexHtml, /<nav id="projects-nav" class="site-nav"[^>]*>[\s\S]*<a href="\.\/" aria-current="page">プロフィール<\/a>\s*<span class="site-nav-sep" aria-hidden="true">\/<\/span>\s*<a href="https:\/\/k-moeto-portfolio\.vercel\.app\/projects" id="projects-link">プロジェクト<\/a>[\s\S]*<\/nav>/);
   assert.match(indexHtml, /style\.css\?v=4/);
   assert.match(indexHtml, /main\.js\?v=6/);
   assert.doesNotMatch(indexHtml, /<nav[^>]*\bhidden\b/);
   const pending = await readFile(new URL('../projects/index.html', import.meta.url), 'utf8');
-  assert.match(pending, /閲覧申請の受付は準備中です/);
+  assert.match(pending, /url=https:\/\/k-moeto-portfolio\.vercel\.app\/projects/);
 
   const mainJs = await readFile(new URL('../main.js', import.meta.url), 'utf8');
   const makeEl = () => ({
