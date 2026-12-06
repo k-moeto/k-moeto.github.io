@@ -70,7 +70,13 @@ export default async function handler(req, res) {
       }
       const token = params.get('token');
       if (action === 'approve' && tokenPattern.test(token || '')) return page(res,200,confirmForm(action,token,'閲覧を許可して入室リンクを作る'));
-      if (action === 'enter' && uuidPattern.test(unseal(key,'invite',token) || '')) return page(res,200,confirmForm(action,token,'Projects に入る'));
+      if (action === 'enter' && uuidPattern.test(unseal(key,'invite',token) || '')) {
+        if (active) {
+          res.writeHead(303,{Location:'/projects'});
+          return res.end();
+        }
+        return page(res,200,'<form id="project-entry" method="post" action="/projects/enter"><input type="hidden" name="token" value="'+escape(token)+'"><noscript><button>作品を見る</button></noscript></form><script src="/projects-ui.js" defer></script>');
+      }
       return invalid();
     }
     if (req.method !== 'POST') return page(res,405,'<p>この操作には対応していません。</p>');

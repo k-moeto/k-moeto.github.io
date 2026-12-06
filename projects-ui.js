@@ -1,3 +1,15 @@
+const entryForm = document.getElementById('project-entry');
+if (entryForm) {
+  const openProjects = () => {
+    if (document.visibilityState === 'visible') {
+      document.removeEventListener('visibilitychange', openProjects);
+      entryForm.requestSubmit();
+    }
+  };
+  document.addEventListener('visibilitychange', openProjects);
+  openProjects();
+}
+
 document.querySelectorAll('.project-thumb').forEach(thumb => {
   const dialog = document.getElementById(thumb.getAttribute('aria-controls'));
   thumb.addEventListener('click', () => dialog.showModal());
