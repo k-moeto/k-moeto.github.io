@@ -79,7 +79,7 @@ test('approval, single-use entry, private gallery and deadlines', async t => {
     assert.doesNotMatch(html,/<header>/);
     assert.doesNotMatch(html,/<h1>Projects<\/h1>/);
     assert.match(html,/<nav class="site-nav"[^>]*><a href="https:\/\/k-moeto\.github\.io\/">プロフィール<\/a><span class="site-nav-sep" aria-hidden="true">\/<\/span><a href="\/projects" aria-current="page">プロジェクト<\/a><\/nav>/);
-    assert.match(html,/<link rel="stylesheet" href="\/projects\.css\?v=4">/);
+    assert.match(html,/<link rel="stylesheet" href="\/projects\.css\?v=5">/);
     assert.match(html,/<script src="\/main\.js\?v=5" defer><\/script>/);
   }
   const end = Number(cookie.split('=')[1].split('.')[0]);
