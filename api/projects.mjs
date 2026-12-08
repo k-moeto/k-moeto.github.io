@@ -2,7 +2,7 @@ import { decisionLinks, invitation } from '../server/decision-mail.mjs';
 import { randomBytes, createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import { day, escape, sealed, unseal, sessionActive, gallery, shuffle, safePath } from '../server/projects.mjs';
+import { day, escape, sealed, unseal, sessionActive, gallery, shuffle, safePath, thumbnailWidths } from '../server/projects.mjs';
 
 const previews = new Map();
 const profile = 'https://k-moeto.github.io/';
@@ -61,7 +61,10 @@ export default async function handler(req, res) {
         if (!safePath(path)) return page(res,404,'<p>ファイルが見つかりません。</p>');
         const size = params.get('size');
         if (['thumb', 'detail'].includes(size) && (/\.(png|jpe?g|webp|avif)$/i.test(path) || (size === 'thumb' && /\.gif$/i.test(path)))) {
-          const cacheKey = size + '/' + path;
+          const thumb = size === 'thumb';
+          const requestedWidth = Number(params.get('w'));
+          const width = thumb ? (thumbnailWidths.includes(requestedWidth) ? requestedWidth : 800) : 1440;
+          const cacheKey = size + '/' + width + '/' + path;
           let result = previews.get(cacheKey);
           if (!result || result.expires < Date.now()) {
             const source = await fetch(storage + path, {headers});
@@ -69,12 +72,11 @@ export default async function handler(req, res) {
             const input = Buffer.from(await source.arrayBuffer());
             try {
               const {default: sharp} = await import('sharp');
-              const thumb = size === 'thumb';
               const animated = thumb && /\.gif$/i.test(path);
               const image = animated ? sharp(input, {animated: true}) : sharp(input).rotate();
               const buffer = await image.resize({
-                width: animated ? 400 : thumb ? 480 : 1440, withoutEnlargement: true
-              }).webp(animated ? {quality: 65, effort: 1} : {quality: thumb ? 72 : 82}).toBuffer();
+                width, withoutEnlargement: true
+              }).webp({quality: thumb ? 90 : 82, smartSubsample: thumb, effort: animated ? 2 : 4}).toBuffer();
               result = {buffer, expires: Date.now() + (/\/[a-f0-9]{64}\./.test(path) ? 3600000 : 60000)};
               if (previews.size >= 32) previews.delete(previews.keys().next().value);
               previews.set(cacheKey, result);

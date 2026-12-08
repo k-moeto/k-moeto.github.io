@@ -32,6 +32,8 @@ export function shuffle(items) {
 export function safePath(path) {
   return typeof path === 'string' && /^media\/(?:[\w-]+\/)*[\w.-]+\.(?:jpg|jpeg|png|webp|avif|gif|mp4|webm|mov)$/i.test(path);
 }
+export const thumbnailWidths = [480, 800, 1200, 1680];
+
 export function gallery(projects) {
   if (!projects.length) return '<p>公開中のプロジェクトはありません。</p>';
   // Each composition fills two 12-column rows with five landscape frames.
@@ -47,10 +49,15 @@ export function gallery(projects) {
       : '';
     const coverUrl = '/projects/media?file=' + encodeURIComponent(cover);
     const preview = path => /\.(png|jpe?g|webp|avif)$/i.test(path);
+    const columns = sizes[index % sizes.length];
+    const coverSrc = coverUrl + '&amp;size=thumb';
+    const candidates = thumbnailWidths.map(width => coverSrc + '&amp;w=' + width + ' ' + width + 'w').join(', ');
+    const displaySize = 'auto, (max-width: 600px) ' + (columns >= 6 ? 100 : 50) + 'vw, min(' +
+      Math.ceil(columns / 12 * 100) + 'vw, ' + Math.ceil(860 * columns / 12) + 'px)';
     const thumbnail = !cover ? '<span>'+title+'</span>'
       : /\.(mp4|webm|mov)$/i.test(cover)
         ? '<video autoplay loop muted playsinline preload="metadata" aria-hidden="true" src="'+coverUrl+'#t=0.1"></video>'
-        : '<img loading="lazy" alt="" src="'+coverUrl+((preview(cover) || /\.gif$/i.test(cover)) ? '&amp;size=thumb' : '')+'">';
+        : '<img loading="lazy" alt="" src="'+coverSrc+'" srcset="'+candidates+'" sizes="'+displaySize+'">';
     const legacy = !project.year && String(project.description ?? '').match(/^(\d{4})年(?:[\s　]+|$)([\s\S]*)$/);
     const details = {...project, year: project.year || legacy?.[1], description: legacy ? legacy[2] : project.description};
     const fields = ['client','year','role','description'].filter(k => details[k]).map(k => '<dt>'+k+'</dt><dd>'+escape(details[k])+'</dd>').join('');
@@ -62,7 +69,7 @@ export function gallery(projects) {
     }).join('');
     const coverTag = !cover ? 'span' : /\.(mp4|webm|mov)$/i.test(cover) ? 'video' : 'img';
     const caption = [details.year, project.title].filter(Boolean).map(escape).join(' · ');
-    return '<figure class="work-print" data-size="'+sizes[index % sizes.length]+'">'+
+    return '<figure class="work-print" data-size="'+columns+'">'+
       '<span class="work-tag" aria-hidden="true" data-tag-open="&lt;'+coverTag+'&gt;"></span>'+
       '<button type="button" class="project-thumb"'+ratio+' aria-haspopup="dialog" aria-controls="'+id+'" aria-label="'+title+'">'+thumbnail+'</button>' +
       (caption ? '<figcaption>'+caption+'</figcaption>' : '')+'</figure>'+
