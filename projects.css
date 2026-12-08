@@ -378,6 +378,40 @@ body.projects-page {
     pointer-events: none;
 }
 
+.projects-page .project-thumb:has(> img, > video)::after {
+    content: attr(aria-label);
+    content: attr(aria-label) / "";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 8px;
+    color: #fff;
+    background: rgb(0 0 0 / 68%);
+    font: inherit;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease-out;
+}
+
+.projects-page .project-thumb:focus-visible::after {
+    opacity: 1;
+}
+
+@media (hover: hover) {
+    .projects-page .project-thumb:hover::after {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .projects-page .project-thumb:has(> img, > video)::after {
+        transition: none;
+    }
+}
+
 @media (hover: hover) and (pointer: fine) {
     .projects-page .project-thumb:hover {
         transform: translateY(-2px);
