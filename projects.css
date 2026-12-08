@@ -312,6 +312,41 @@ body.projects-page {
 }
 
 /* --- プロジェクトグリッド（サムネイル一覧） --- */
+.works-gallery > h1 {
+    margin: 0 0 clamp(28px, 5vw, 56px);
+    font-size: clamp(22px, 4vw, 34px);
+}
+
+.works-gallery h1 > span,
+.project-dialog h2 > span {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.projects-page .work-print {
+    grid-column: span 4;
+    min-width: 0;
+    margin: 0;
+}
+
+.work-print .work-tag {
+    display: block;
+    line-height: 1.2;
+    margin-bottom: 4px;
+}
+
+.work-print figcaption {
+    margin-top: 6px;
+    font: 0.78rem/1.5 var(--tag-font), serif;
+    color: var(--secondary-color);
+    overflow-wrap: anywhere;
+}
+
+.project-dialog .project-fields dd {
+    white-space: pre-line;
+}
+
 .projects-page .project-grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -328,7 +363,6 @@ body.projects-page {
     display: block;
     width: 100%;
     aspect-ratio: var(--thumb-ratio, 16 / 9);
-    grid-column: span 4;
     min-height: 0;
     margin: 0;
     padding: 0;
@@ -346,8 +380,8 @@ body.projects-page {
         box-shadow 0.25s ease;
 }
 
-.projects-page .project-thumb[data-size="small"] { grid-column: span 3; }
-.projects-page .project-thumb[data-size="large"] { grid-column: span 5; }
+.projects-page .work-print[data-size="small"] { grid-column: span 3; }
+.projects-page .work-print[data-size="large"] { grid-column: span 5; }
 
 .projects-page .project-thumb[data-thumbnail-ratio="4:3"] { --thumb-ratio: 4 / 3; }
 .projects-page .project-thumb[data-thumbnail-ratio="1:1"] { --thumb-ratio: 1 / 1; }

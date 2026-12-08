@@ -58,10 +58,15 @@ export function gallery(projects) {
         ? '<video controls muted playsinline preload="none" aria-label="'+escape(m.alt)+'" data-src="'+src+'"></video>'
         : '<img loading="lazy" alt="'+escape(m.alt)+'" decoding="async" data-src="'+src+(preview(m.path) ? '&amp;size=detail' : '')+'">';
     }).join('');
-    return '<button type="button" class="project-thumb" data-size="'+sizes[index % sizes.length]+'"'+ratio+' aria-haspopup="dialog" aria-controls="'+id+'" aria-label="'+title+'">'+thumbnail+'</button>'+
+    const coverTag = !cover ? 'span' : /\.(mp4|webm|mov)$/i.test(cover) ? 'video' : 'img';
+    const caption = [details.year, details.client].filter(Boolean).map(escape).join(' · ');
+    return '<figure class="work-print" data-size="'+sizes[index % sizes.length]+'">'+
+      '<span class="work-tag" aria-hidden="true" data-tag-open="&lt;'+coverTag+'&gt;"></span>'+
+      '<button type="button" class="project-thumb"'+ratio+' aria-haspopup="dialog" aria-controls="'+id+'" aria-label="'+title+'">'+thumbnail+'</button>' +
+      (caption ? '<figcaption>'+caption+'</figcaption>' : '')+'</figure>'+
       '<dialog class="project-dialog" id="'+id+'" aria-labelledby="'+id+'-title">'+
       '<button type="button" class="project-close" autofocus aria-label="閉じる">×</button>'+
-      '<article class="project"><h2 id="'+id+'-title">'+title+'</h2><dl class="project-fields">'+fields+'</dl><div class="project-media">'+media+'</div></article></dialog>';
+      '<article class="project"><h2 id="'+id+'-title"><span data-randomize>'+title+'</span></h2><dl class="project-fields">'+fields+'</dl><div class="project-media">'+media+'</div></article></dialog>';
   });
-  return '<div class="project-grid">'+cards.join('')+'</div><script src="/projects-ui.js" defer></script>';
+  return '<section class="works-gallery" aria-labelledby="works-title"><h1 id="works-title"><span data-randomize>Projects</span></h1><div class="project-grid">'+cards.join('')+'</div></section><script src="/projects-ui.js" defer></script>';
 }
