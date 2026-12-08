@@ -102,6 +102,7 @@ export default async function handler(req, res) {
       }
       const token = params.get('token');
       if (action === 'approve' && tokenPattern.test(token || '')) return page(res,200,confirmForm(action,token,'閲覧を許可して入室リンクを作る'));
+      if (action === 'deny' && tokenPattern.test(token || '')) return page(res,200,confirmForm(action,token,'閲覧申請を拒否する'));
       if (action === 'enter' && uuidPattern.test(unseal(key,'invite',token) || '')) {
         if (active) {
           res.writeHead(303,{Location:'/projects'});
@@ -126,8 +127,19 @@ export default async function handler(req, res) {
       if (result === 'created') {
         try {
           const applicant = name+(organization ? '（'+organization+'）' : '')+' <'+email+'> が閲覧を希望しています。';
+          const notifyTo = String(process.env.PROJECTS_NOTIFY_TO || '').trim();
           const domain = process.env.PROJECTS_INBOUND_DOMAIN;
-          if (domain && process.env.RESEND_WEBHOOK_SECRET) {
+          if (notifyTo) {
+            // Muse-mediated flow: the notification (including the approval
+            // token) goes to Muse's mailbox, not the owner. Muse must
+            // confirm with the owner in chat before using either link.
+            // PROJECTS_OWNER stays unchanged and keeps its separate role
+            // as the decision-mail sender allowlist in project-decisions.
+            const note = '承認・拒否はオーナーに確認してから処理してください。拒否した場合は申請者へ通知されません。';
+            const text = [applicant,note,'許可：'+origin+'/projects/approve?token='+token,'拒否：'+origin+'/projects/deny?token='+token].join('\n\n');
+            const html = '<p>'+escape(applicant)+'</p><p>'+escape(note)+'</p><p><a href="'+escape(origin+'/projects/approve?token='+token)+'">許可</a>　／　<a href="'+escape(origin+'/projects/deny?token='+token)+'">拒否</a></p>';
+            await send(notifyTo,'Projects 閲覧申請',text,digest,html);
+          } else if (domain && process.env.RESEND_WEBHOOK_SECRET) {
             const links = decisionLinks(domain,token);
             const note = '許可または拒否を選び、作成されたメールをそのまま送信してください。';
             const text = [applicant,note,...links.map(link => link.decision+'：'+link.href)].join('\n\n');
@@ -152,6 +164,13 @@ export default async function handler(req, res) {
         '<div class="access-form"><label>宛先<input type="text" readonly value="'+escape(request.email)+'"></label>'+
         '<label>件名<input type="text" readonly value="Projects の閲覧が承認されました"></label>'+
         '<label>本文<textarea readonly rows="7">'+escape(message)+'</textarea></label></div>');
+    }
+    if (action === 'deny' && tokenPattern.test(body.token || '')) {
+      // Silent rejection: only a still-pending request is removed, and the
+      // applicant is never notified. Mirrors the decision-mail rejection.
+      const digest = createHash('sha256').update(body.token).digest('hex');
+      await checked(db+'/rest/v1/project_requests?approval_hash=eq.'+digest+'&approved_at=is.null',{method:'DELETE',headers});
+      return page(res,200,'<p>申請を拒否しました。申請者への通知は送信されません。</p>');
     }
     if (action === 'enter') {
       const id = unseal(key,'invite',body.token);
