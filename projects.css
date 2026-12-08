@@ -606,3 +606,20 @@ body.projects-page {
         border-radius: 0;
     }
 }
+
+/* 閲覧申請はナビと同じ、明朝のテキストリンク風にする。 */
+.projects-page .access-form .request-submit {
+    align-self: flex-start;
+    width: auto;
+    min-height: 44px;
+    padding: 8px 0;
+    color: var(--primary-color);
+    background: transparent;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-color: var(--secondary-color);
+}
+.projects-page .access-form .request-submit:hover {
+    text-decoration-color: currentColor;
+}

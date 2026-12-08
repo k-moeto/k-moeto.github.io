@@ -1,3 +1,4 @@
+import { decisionLinks, invitation } from '../server/decision-mail.mjs';
 import { randomBytes, createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -11,14 +12,14 @@ function requestForm() {
     '<label><span class="access-label-text" data-randomize>お名前</span><input type="text" name="name" autocomplete="name" maxlength="100" required></label>',
     '<label><span class="access-label-text" data-randomize>メールアドレス</span><input type="email" name="email" autocomplete="email" maxlength="254" required></label>',
   ];
-  return '<form class="access-form" method="post" action="/projects/request">' + shuffle(items).join('') + '<button>閲覧を申請する</button></form>';
+  return '<form class="access-form" method="post" action="/projects/request">' + shuffle(items).join('') + '<button class="request-submit">閲覧を申請する <span aria-hidden="true">↗</span></button></form>';
 }
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
 const uuidPattern = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 function page(res, status, body) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.end('<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Projects | 川西 萌登</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&display=swap"><link rel="stylesheet" href="/style.css?v=4"><link rel="stylesheet" href="/projects.css?v=4"></head><body class="projects-page">'+siteNav+'<main id="main-content">'+body+'</main><script src="/main.js?v=5" defer></script></body></html>');
+  res.end('<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Projects | 川西 萌登</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&display=swap"><link rel="stylesheet" href="/style.css?v=4"><link rel="stylesheet" href="/projects.css?v=5"></head><body class="projects-page">'+siteNav+'<main id="main-content">'+body+'</main><script src="/main.js?v=5" defer></script></body></html>');
 }
 function confirmForm(action, token, label) {
   return '<form class="access-form" method="post" action="/projects/'+action+'"><input type="hidden" name="token" value="'+escape(token)+'"><button>'+label+'</button></form>';
@@ -41,7 +42,7 @@ export default async function handler(req, res) {
   const headers = {apikey:service, Authorization:'Bearer '+service};
   const rpc = async (name, body) => (await checked(db+'/rest/v1/rpc/'+name,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
   const storage = db+'/storage/v1/object/authenticated/projects/';
-  const send = (to, subject, text, id) => checked('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+mailKey,'Content-Type':'application/json','Idempotency-Key':id},body:JSON.stringify({from,to:[to],subject,text})});
+  const send = (to, subject, text, id, html) => checked('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+mailKey,'Content-Type':'application/json','Idempotency-Key':id},body:JSON.stringify({from,to:[to],subject,text,html})});
   try {
     if (!origin || !key || key.length < 32 || !db || !service || !mailKey || !from || !owner) return page(res,503,'<p>閲覧受付の準備中です。</p>');
     if (req.method === 'POST' && req.headers.origin !== origin) return page(res,403,'<p>申請ページから操作してください。</p>');
@@ -91,21 +92,29 @@ export default async function handler(req, res) {
       if (result === 'busy') return page(res,429,'<p>申請が混み合っています。時間をおいてもう一度お試しください。</p>');
       if (result === 'created') {
         try {
-          await send(owner,'Projects 閲覧申請',name+' <'+email+'> が閲覧を希望しています。\n\n'+origin+'/projects/approve?token='+token,digest);
+          const applicant = name+' <'+email+'> が閲覧を希望しています。';
+          const domain = process.env.PROJECTS_INBOUND_DOMAIN;
+          if (domain && process.env.RESEND_WEBHOOK_SECRET) {
+            const links = decisionLinks(domain,token);
+            const note = '許可または拒否を選び、作成されたメールをそのまま送信してください。';
+            const text = [applicant,note,...links.map(link => link.decision+'：'+link.href)].join('\n\n');
+            const html = '<p>'+escape(applicant)+'</p><p>'+note+'</p>'+links.map(link => '<a href="'+escape(link.href)+'">'+link.decision+'</a>').join('　／　');
+            await send(owner,'Projects 閲覧申請',text,digest,html);
+          } else {
+            await send(owner,'Projects 閲覧申請',applicant+'\n\n'+origin+'/projects/approve?token='+token,digest);
+          }
         } catch (error) {
           await checked(db+'/rest/v1/project_requests?approval_hash=eq.'+digest+'&approved_at=is.null',{method:'DELETE',headers});
           throw error;
         }
       }
-      return page(res,200,'<p>申請を受け付けました。承認後、入室リンクをメールでお送りします。</p>');
+      return page(res,200,'<p data-randomize>申請を受け付けました。承認後、入室リンクをメールでお送りします。</p>');
     }
     if (action === 'approve' && tokenPattern.test(body.token || '')) {
       const digest = createHash('sha256').update(body.token).digest('hex');
       const [request] = await rpc('approve_project_request',{digest});
       if (!request) return invalid();
-      const invite = sealed(key,'invite',request.id);
-      const deadline = new Date(Date.parse(request.approved_at)+3*3600000).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'});
-      const message = '入室期限は '+deadline+'（日本時間）です。入室したブラウザで24時間閲覧できます。\n\n'+origin+'/projects/enter?token='+invite;
+      const message = invitation(origin,key,request);
       return page(res,200,'<p>閲覧を承認しました。以下の内容を Muse から申請者に送ってください。</p>'+
         '<div class="access-form"><label>宛先<input type="text" readonly value="'+escape(request.email)+'"></label>'+
         '<label>件名<input type="text" readonly value="Projects の閲覧が承認されました"></label>'+
