@@ -96,7 +96,9 @@ test('media and project fields render safely, random order preserves items', () 
   assert.match(html,/<img loading/);
   const withCover = gallery([{title:'Cover',thumbnail:'media/cover.webp',media:[{path:'media/clip.mp4'}]}]);
   assert.match(withCover,/<button[^>]*><img[^>]*media%2Fcover.webp[^>]*><\/button>/);
-  assert.match(withCover,/<video[^>]*media%2Fclip.mp4/);
+  assert.match(withCover,/cover.webp&amp;size=thumb/);
+  assert.match(withCover,/<video[^>]* data-src="[^"]*media%2Fclip.mp4"/);
+  assert.doesNotMatch(withCover,/<video[^>]* src=/);
   assert.match(gallery([{title:'No media'}]),/<span>No media<\/span>/);
   assert.equal(safePath('media/../projects.json'),false);
   const items = [1,2,3,4];

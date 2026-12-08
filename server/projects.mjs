@@ -55,7 +55,7 @@ export function gallery(projects) {
     const media = assets.map(m => {
       const src = '/projects/media?file=' + encodeURIComponent(m.path);
       return /\.(mp4|webm|mov)$/i.test(m.path)
-        ? '<video controls muted playsinline preload="none" aria-label="'+escape(m.alt)+'" data-decoding="async" data-src="'+src+(preview(m.path) ? '&amp;size=detail' : '')+'"></video>'
+        ? '<video controls muted playsinline preload="none" aria-label="'+escape(m.alt)+'" data-src="'+src+'"></video>'
         : '<img loading="lazy" alt="'+escape(m.alt)+'" decoding="async" data-src="'+src+(preview(m.path) ? '&amp;size=detail' : '')+'">';
     }).join('');
     return '<button type="button" class="project-thumb" data-size="'+sizes[index % sizes.length]+'"'+ratio+' aria-haspopup="dialog" aria-controls="'+id+'" aria-label="'+title+'">'+thumbnail+'</button>'+
