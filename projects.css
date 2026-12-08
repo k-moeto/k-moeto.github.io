@@ -222,7 +222,7 @@ body.projects-page {
 /* --- メディア（画像・動画） --- */
 .projects-page .project-media {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
     gap: 16px;
     width: 100%;
 }
@@ -312,12 +312,6 @@ body.projects-page {
 }
 
 /* --- プロジェクトグリッド（サムネイル一覧） --- */
-.works-gallery > h1 {
-    margin: 0 0 clamp(28px, 5vw, 56px);
-    font-size: clamp(22px, 4vw, 34px);
-}
-
-.works-gallery h1 > span,
 .project-dialog h2 > span {
     display: inline-block;
     max-width: 100%;
@@ -380,8 +374,10 @@ body.projects-page {
         box-shadow 0.25s ease;
 }
 
-.projects-page .work-print[data-size="small"] { grid-column: span 3; }
-.projects-page .work-print[data-size="large"] { grid-column: span 5; }
+.projects-page .work-print[data-size="small"] { grid-column: span 3; --thumb-ratio: 1; align-self: end; }
+.projects-page .work-print[data-size="large"] { grid-column: span 6; --thumb-ratio: 1.65; }
+.projects-page .work-print[data-size="portrait"] { grid-column: span 3; --thumb-ratio: 4 / 5; }
+.projects-page .work-print[data-size="panorama"] { grid-column: span 7; --thumb-ratio: 2.3; align-self: start; }
 
 .projects-page .project-thumb[data-thumbnail-ratio="4:3"] { --thumb-ratio: 4 / 3; }
 .projects-page .project-thumb[data-thumbnail-ratio="1:1"] { --thumb-ratio: 1 / 1; }
@@ -412,40 +408,6 @@ body.projects-page {
     pointer-events: none;
 }
 
-.projects-page .project-thumb:has(> img, > video)::after {
-    content: attr(aria-label);
-    content: attr(aria-label) / "";
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    padding: 8px;
-    color: #fff;
-    background: rgb(0 0 0 / 58%);
-    font: inherit;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 220ms ease-out;
-}
-
-.projects-page .project-thumb:focus-visible::after {
-    opacity: 1;
-}
-
-@media (hover: hover) {
-    .projects-page .project-thumb:hover::after {
-        opacity: 1;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .projects-page .project-thumb:has(> img, > video)::after {
-        transition: none;
-    }
-}
-
 @media (hover: hover) and (pointer: fine) {
     .projects-page .project-thumb:hover {
         transform: translateY(-2px);
@@ -470,10 +432,10 @@ body.projects-page {
 
 /* --- プロジェクト詳細ダイアログ --- */
 .projects-page dialog.project-dialog {
-    width: min(820px, calc(100vw - 32px));
-    max-width: 820px;
+    width: min(var(--modal-width), var(--modal-vw));
+    max-width: calc(100vw - 20px);
     max-height: calc(100vh - 40px);
-    max-height: calc(100dvh - 40px);
+    max-height: var(--modal-height);
     margin: auto;
     padding: 24px 32px 36px;
     overflow-y: auto;
@@ -483,6 +445,25 @@ body.projects-page {
     border: 1px solid var(--border-color);
     border-radius: 0;
 
+}
+
+dialog.project-dialog {
+    --modal-width: 840px;
+    --modal-vw: 94vw;
+    --modal-height: 84dvh;
+}
+dialog.project-dialog[data-layout="folio"] {
+    --modal-width: 680px;
+    --modal-vw: 89vw;
+    --modal-height: 92dvh;
+}
+dialog.project-dialog[data-layout="wide"] {
+    --modal-width: 1080px;
+    --modal-vw: 97vw;
+    --modal-height: 76dvh;
+}
+.project-media [data-src] {
+    aspect-ratio: 16 / 9;
 }
 
 .projects-page dialog.project-dialog[open] {
@@ -606,10 +587,7 @@ body.projects-page {
     }
 
     .projects-page dialog.project-dialog {
-        width: calc(100vw - 20px);
-        max-width: calc(100vw - 20px);
-        max-height: calc(100vh - 20px);
-        max-height: calc(100dvh - 20px);
+
         padding: 16px 16px 24px;
     }
 

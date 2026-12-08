@@ -60,7 +60,7 @@ export default async function handler(req, res) {
         const path = params.get('file');
         if (!safePath(path)) return page(res,404,'<p>ファイルが見つかりません。</p>');
         const size = params.get('size');
-        if (['thumb', 'detail'].includes(size) && /\.(png|jpe?g|webp|avif)$/i.test(path)) {
+        if (['thumb', 'detail'].includes(size) && (/\.(png|jpe?g|webp|avif)$/i.test(path) || (size === 'thumb' && /\.gif$/i.test(path)))) {
           const cacheKey = size + '/' + path;
           let result = previews.get(cacheKey);
           if (!result || result.expires < Date.now()) {
@@ -73,7 +73,7 @@ export default async function handler(req, res) {
               const buffer = await sharp(input).rotate().resize({
                 width: thumb ? 480 : 1440, withoutEnlargement: true
               }).webp({quality: thumb ? 72 : 82}).toBuffer();
-              result = {buffer, expires: Date.now() + 60000};
+              result = {buffer, expires: Date.now() + (/\/[a-f0-9]{64}\./.test(path) ? 3600000 : 60000)};
               if (previews.size >= 32) previews.delete(previews.keys().next().value);
               previews.set(cacheKey, result);
             } catch {

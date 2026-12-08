@@ -18,6 +18,15 @@ document.querySelectorAll('.project-thumb').forEach(thumb => {
       else target.pause();
     }
   }, {root: dialog, threshold: 0.25});
+  const loader = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!dialog.open || !isIntersecting) continue;
+      target.src = target.dataset.src;
+      target.removeAttribute('data-src');
+      loader.unobserve(target);
+      if (target.matches('video')) observer.observe(target);
+    }
+  }, {root: dialog, rootMargin: '180px 0px'});
   const videos = dialog.querySelectorAll('video');
   thumb.addEventListener('click', () => {
     const media = dialog.querySelector('.project-media');
@@ -33,15 +42,15 @@ document.querySelectorAll('.project-thumb').forEach(thumb => {
       }
       media.append(...order);
     }
-    for (const asset of media.querySelectorAll('[data-src]')) {
-      asset.src = asset.dataset.src;
-      asset.removeAttribute('data-src');
-    }
+    const layouts = ['folio', 'standard', 'wide'].filter(layout => layout !== dialog.dataset.layout);
+    dialog.dataset.layout = layouts[Math.floor(Math.random() * layouts.length)];
     dialog.showModal();
+    dialog.scrollTop = 0;
     videos.forEach(video => {
       video.muted = true;
-      observer.observe(video);
+      if (!video.hasAttribute('data-src')) observer.observe(video);
     });
+    media.querySelectorAll('[data-src]').forEach(asset => loader.observe(asset));
   });
   dialog.querySelector('.project-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => {
@@ -51,6 +60,7 @@ document.querySelectorAll('.project-thumb').forEach(thumb => {
         event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
   });
   dialog.addEventListener('close', () => {
+    loader.disconnect();
     observer.disconnect();
     videos.forEach(video => video.pause());
     thumb.focus();

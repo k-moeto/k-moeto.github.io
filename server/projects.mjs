@@ -34,7 +34,7 @@ export function safePath(path) {
 }
 export function gallery(projects) {
   if (!projects.length) return '<p>公開中のプロジェクトはありません。</p>';
-  const sizes = shuffle(["small", "medium", "large"]);
+  const sizes = shuffle(["small", "medium", "large", "portrait", "panorama"]);
   const cards = shuffle(projects).map((project, index) => {
     const id = 'project-' + index;
     const title = escape(project.title);
@@ -48,7 +48,7 @@ export function gallery(projects) {
     const thumbnail = !cover ? '<span>'+title+'</span>'
       : /\.(mp4|webm|mov)$/i.test(cover)
         ? '<video autoplay loop muted playsinline preload="metadata" aria-hidden="true" src="'+coverUrl+'#t=0.1"></video>'
-        : '<img loading="lazy" alt="" src="'+coverUrl+(preview(cover) ? '&amp;size=thumb' : '')+'">';
+        : '<img loading="lazy" alt="" src="'+coverUrl+((preview(cover) || /\.gif$/i.test(cover)) ? '&amp;size=thumb' : '')+'">';
     const legacy = !project.year && String(project.description ?? '').match(/^(\d{4})年(?:[\s　]+|$)([\s\S]*)$/);
     const details = {...project, year: project.year || legacy?.[1], description: legacy ? legacy[2] : project.description};
     const fields = ['client','year','role','description'].filter(k => details[k]).map(k => '<dt>'+k+'</dt><dd>'+escape(details[k])+'</dd>').join('');
@@ -59,7 +59,7 @@ export function gallery(projects) {
         : '<img loading="lazy" alt="'+escape(m.alt)+'" decoding="async" data-src="'+src+(preview(m.path) ? '&amp;size=detail' : '')+'">';
     }).join('');
     const coverTag = !cover ? 'span' : /\.(mp4|webm|mov)$/i.test(cover) ? 'video' : 'img';
-    const caption = [details.year, details.client].filter(Boolean).map(escape).join(' · ');
+    const caption = [details.year, project.title].filter(Boolean).map(escape).join(' · ');
     return '<figure class="work-print" data-size="'+sizes[index % sizes.length]+'">'+
       '<span class="work-tag" aria-hidden="true" data-tag-open="&lt;'+coverTag+'&gt;"></span>'+
       '<button type="button" class="project-thumb"'+ratio+' aria-haspopup="dialog" aria-controls="'+id+'" aria-label="'+title+'">'+thumbnail+'</button>' +
@@ -68,5 +68,5 @@ export function gallery(projects) {
       '<button type="button" class="project-close" autofocus aria-label="閉じる">×</button>'+
       '<article class="project"><h2 id="'+id+'-title"><span data-randomize>'+title+'</span></h2><dl class="project-fields">'+fields+'</dl><div class="project-media">'+media+'</div></article></dialog>';
   });
-  return '<section class="works-gallery" aria-labelledby="works-title"><h1 id="works-title"><span data-randomize>Projects</span></h1><div class="project-grid">'+cards.join('')+'</div></section><script src="/projects-ui.js" defer></script>';
+  return '<section class="works-gallery" aria-label="作品一覧"><div class="project-grid">'+cards.join('')+'</div></section><script src="/projects-ui.js" defer></script>';
 }
