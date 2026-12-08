@@ -164,3 +164,12 @@ test('gallery separates legacy years and varies thumbnail sizes', () => {
   assert.match(html, /<dt>year<\/dt><dd>2026<\/dd>/);
   assert.equal(new Set(html.match(/data-size="[^"]+"/g)).size, 3);
 });
+
+test('related links follow description and empty or unsafe links are omitted', () => {
+  const url = 'https://example.org/work?a=1&b=2';
+  const html = gallery([{description:'Summary', links:[url, url, 'javascript:alert(1)']}]);
+  assert.match(html, /Summary<\/dd><dt>関連リンク<\/dt>/);
+  assert.equal(html.match(/href="https:\/\/example.org\/work\?a=1&amp;b=2"/g).length, 1);
+  assert.ok(!html.includes('javascript:'));
+  assert.ok(!gallery([{links:[]}]).includes('関連リンク'));
+});
