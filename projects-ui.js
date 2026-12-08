@@ -33,6 +33,10 @@ document.querySelectorAll('.project-thumb').forEach(thumb => {
       }
       media.append(...order);
     }
+    for (const asset of media.querySelectorAll('[data-src]')) {
+      asset.src = asset.dataset.src;
+      asset.removeAttribute('data-src');
+    }
     dialog.showModal();
     videos.forEach(video => {
       video.muted = true;

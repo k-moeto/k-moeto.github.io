@@ -8,6 +8,7 @@
     "@electric-sql/pglite": "^0.6.1"
   },
   "dependencies": {
+    "sharp": "^0.34.5",
     "standardwebhooks": "^1.4.2"
   }
 }

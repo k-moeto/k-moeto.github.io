@@ -44,18 +44,19 @@ export function gallery(projects) {
       ? ' data-thumbnail-ratio="'+project.thumbnailRatio+'"'
       : '';
     const coverUrl = '/projects/media?file=' + encodeURIComponent(cover);
+    const preview = path => /\.(png|jpe?g|webp|avif)$/i.test(path);
     const thumbnail = !cover ? '<span>'+title+'</span>'
       : /\.(mp4|webm|mov)$/i.test(cover)
         ? '<video autoplay loop muted playsinline preload="metadata" aria-hidden="true" src="'+coverUrl+'#t=0.1"></video>'
-        : '<img loading="lazy" alt="" src="'+coverUrl+'">';
+        : '<img loading="lazy" alt="" src="'+coverUrl+(preview(cover) ? '&amp;size=thumb' : '')+'">';
     const legacy = !project.year && String(project.description ?? '').match(/^(\d{4})年(?:[\s　]+|$)([\s\S]*)$/);
     const details = {...project, year: project.year || legacy?.[1], description: legacy ? legacy[2] : project.description};
     const fields = ['client','year','role','description'].filter(k => details[k]).map(k => '<dt>'+k+'</dt><dd>'+escape(details[k])+'</dd>').join('');
     const media = assets.map(m => {
       const src = '/projects/media?file=' + encodeURIComponent(m.path);
       return /\.(mp4|webm|mov)$/i.test(m.path)
-        ? '<video controls muted playsinline preload="none" aria-label="'+escape(m.alt)+'" src="'+src+'"></video>'
-        : '<img loading="lazy" alt="'+escape(m.alt)+'" src="'+src+'">';
+        ? '<video controls muted playsinline preload="none" aria-label="'+escape(m.alt)+'" data-decoding="async" data-src="'+src+(preview(m.path) ? '&amp;size=detail' : '')+'"></video>'
+        : '<img loading="lazy" alt="'+escape(m.alt)+'" decoding="async" data-src="'+src+(preview(m.path) ? '&amp;size=detail' : '')+'">';
     }).join('');
     return '<button type="button" class="project-thumb" data-size="'+sizes[index % sizes.length]+'"'+ratio+' aria-haspopup="dialog" aria-controls="'+id+'" aria-label="'+title+'">'+thumbnail+'</button>'+
       '<dialog class="project-dialog" id="'+id+'" aria-labelledby="'+id+'-title">'+

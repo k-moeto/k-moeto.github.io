@@ -4,6 +4,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { day, escape, sealed, unseal, sessionActive, gallery, shuffle, safePath } from '../server/projects.mjs';
 
+const previews = new Map();
 const profile = 'https://k-moeto.github.io/';
 const siteNav = '<nav class="site-nav" aria-label="ページ切り替え"><a href="'+profile+'">プロフィール</a><span class="site-nav-sep" aria-hidden="true">/</span><a href="/projects" aria-current="page">プロジェクト</a></nav>';
 function requestForm() {
@@ -58,6 +59,31 @@ export default async function handler(req, res) {
         if (!active) return page(res,403,'<p>閲覧には入室が必要です。</p>');
         const path = params.get('file');
         if (!safePath(path)) return page(res,404,'<p>ファイルが見つかりません。</p>');
+        const size = params.get('size');
+        if (['thumb', 'detail'].includes(size) && /\.(png|jpe?g|webp|avif)$/i.test(path)) {
+          const cacheKey = size + '/' + path;
+          let result = previews.get(cacheKey);
+          if (!result || result.expires < Date.now()) {
+            const source = await fetch(storage + path, {headers});
+            if (!source.ok) return page(res,404,'<p>画像が見つかりません。</p>');
+            const input = Buffer.from(await source.arrayBuffer());
+            try {
+              const {default: sharp} = await import('sharp');
+              const thumb = size === 'thumb';
+              const buffer = await sharp(input).rotate().resize({
+                width: thumb ? 480 : 1440, withoutEnlargement: true
+              }).webp({quality: thumb ? 72 : 82}).toBuffer();
+              result = {buffer, expires: Date.now() + 60000};
+              if (previews.size >= 32) previews.delete(previews.keys().next().value);
+              previews.set(cacheKey, result);
+            } catch {
+              res.setHeader('Content-Type', source.headers.get('content-type') || 'application/octet-stream');
+              return res.end(input);
+            }
+          }
+          res.setHeader('Content-Type','image/webp');
+          return res.end(result.buffer);
+        }
         if (req.headers.range) headers.Range = req.headers.range;
         const asset = await fetch(storage+path,{headers});
         if (![200,206,416].includes(asset.status)) return page(res,asset.status === 404 || asset.status === 400 ? 404 : 502,'<p>ファイルを読み込めませんでした。</p>');
