@@ -38,9 +38,10 @@ test('approval, single-use entry, private gallery and deadlines', async t => {
   }
   const applicant = {email:'guest@example.org',name:'Guest'};
   assert.equal((await call('GET','/projects/media?file=media/test.gif')).statusCode,403);
-  await call('POST','/projects/request',applicant);
+  await call('POST','/projects/request',{...applicant,organization:'制作部'});
   await call('POST','/projects/request',applicant);
   assert.equal(messages.length,1);
+  assert.match(messages[0].text,/Guest（制作部）/);
   assert.deepEqual(messages[0].to,['owner@example.org']);
   const token = messages[0].text.split('token=')[1];
   await call('GET','/projects/approve?token='+token);
@@ -73,6 +74,7 @@ test('approval, single-use entry, private gallery and deadlines', async t => {
   assert.match(requestRes.headers['Content-Security-Policy'],/default-src 'self'/);
   assert.match(requestHtml,/<p class="access-intro" data-randomize>過去のプロジェクトの閲覧をご希望の方は下記よりお名前とメールアドレスを入力ください。承認後、メールにて閲覧可能なリンクをお送りします。<\/p>/);
   assert.match(requestHtml,/<label><span class="access-label-text" data-randomize>お名前<\/span><input type="text" name="name"/);
+  assert.match(requestHtml,/所属（任意）<\/span><input[^>]*name="organization"/);
   assert.match(requestHtml,/<label><span class="access-label-text" data-randomize>メールアドレス<\/span><input[^>]*name="email"/);
   for (const html of [requestHtml, galleryHtml]) {
     assert.match(html,/<title>Projects \| 川西 萌登<\/title>/);

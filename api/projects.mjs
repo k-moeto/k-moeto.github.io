@@ -11,6 +11,7 @@ function requestForm() {
   const items = [
     '<p class="access-intro" data-randomize>過去のプロジェクトの閲覧をご希望の方は下記よりお名前とメールアドレスを入力ください。承認後、メールにて閲覧可能なリンクをお送りします。</p>',
     '<label><span class="access-label-text" data-randomize>お名前</span><input type="text" name="name" autocomplete="name" maxlength="100" required></label>',
+    '<label><span class="access-label-text" data-randomize>所属（任意）</span><input type="text" name="organization" autocomplete="organization" maxlength="100"></label>',
     '<label><span class="access-label-text" data-randomize>メールアドレス</span><input type="email" name="email" autocomplete="email" maxlength="254" required></label>',
   ];
   return '<form class="access-form" method="post" action="/projects/request">' + shuffle(items).join('') + '<button class="request-submit">閲覧を申請する <span aria-hidden="true">↗</span></button></form>';
@@ -113,6 +114,8 @@ export default async function handler(req, res) {
     if (req.method !== 'POST') return page(res,405,'<p>この操作には対応していません。</p>');
     const body = typeof req.body === 'string' ? Object.fromEntries(new URLSearchParams(req.body)) : req.body || {};
     if (action === 'request') {
+      const organization = String(body.organization || '').trim();
+      if (organization.length > 100) return page(res,400,'<p>所属は100文字以内で入力してください。</p>'+requestForm());
       const name = String(body.name || '').trim();
       const email = String(body.email || '').trim().toLowerCase();
       if (!name || name.length > 100 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return page(res,400,'<p>名前とメールアドレスを確認してください。</p>'+requestForm());
@@ -122,7 +125,7 @@ export default async function handler(req, res) {
       if (result === 'busy') return page(res,429,'<p>申請が混み合っています。時間をおいてもう一度お試しください。</p>');
       if (result === 'created') {
         try {
-          const applicant = name+' <'+email+'> が閲覧を希望しています。';
+          const applicant = name+(organization ? '（'+organization+'）' : '')+' <'+email+'> が閲覧を希望しています。';
           const domain = process.env.PROJECTS_INBOUND_DOMAIN;
           if (domain && process.env.RESEND_WEBHOOK_SECRET) {
             const links = decisionLinks(domain,token);
