@@ -70,9 +70,11 @@ export default async function handler(req, res) {
             try {
               const {default: sharp} = await import('sharp');
               const thumb = size === 'thumb';
-              const buffer = await sharp(input).rotate().resize({
-                width: thumb ? 480 : 1440, withoutEnlargement: true
-              }).webp({quality: thumb ? 72 : 82}).toBuffer();
+              const animated = thumb && /\.gif$/i.test(path);
+              const image = animated ? sharp(input, {animated: true}) : sharp(input).rotate();
+              const buffer = await image.resize({
+                width: animated ? 400 : thumb ? 480 : 1440, withoutEnlargement: true
+              }).webp(animated ? {quality: 65, effort: 1} : {quality: thumb ? 72 : 82}).toBuffer();
               result = {buffer, expires: Date.now() + (/\/[a-f0-9]{64}\./.test(path) ? 3600000 : 60000)};
               if (previews.size >= 32) previews.delete(previews.keys().next().value);
               previews.set(cacheKey, result);
