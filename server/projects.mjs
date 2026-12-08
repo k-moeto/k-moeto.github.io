@@ -34,7 +34,9 @@ export function safePath(path) {
 }
 export function gallery(projects) {
   if (!projects.length) return '<p>公開中のプロジェクトはありません。</p>';
-  const sizes = shuffle(["small", "medium", "large", "portrait", "panorama"]);
+  // Each composition fills two 12-column rows with five landscape frames.
+  const compositions = [[8, 4, 3, 6, 3], [3, 5, 4, 5, 7], [5, 7, 4, 3, 5]];
+  const sizes = compositions[Math.floor(Math.random() * compositions.length)];
   const cards = shuffle(projects).map((project, index) => {
     const id = 'project-' + index;
     const title = escape(project.title);
