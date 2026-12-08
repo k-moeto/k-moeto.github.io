@@ -284,6 +284,7 @@ body.projects-page {
 
 .projects-page .project-fields dt {
     grid-column: 1;
+    font-family: var(--tag-font);
     color: var(--secondary-color);
     font-weight: 400;
     letter-spacing: 0.04em;
@@ -313,8 +314,9 @@ body.projects-page {
 /* --- プロジェクトグリッド（サムネイル一覧） --- */
 .projects-page .project-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 1px;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(10px, 2vw, 24px);
+    align-items: center;
     width: 100%;
     margin: 0;
 }
@@ -326,7 +328,7 @@ body.projects-page {
     display: block;
     width: 100%;
     aspect-ratio: var(--thumb-ratio, 16 / 9);
-    align-self: start;
+    grid-column: span 4;
     min-height: 0;
     margin: 0;
     padding: 0;
@@ -343,6 +345,9 @@ body.projects-page {
         border-color 0.2s ease,
         box-shadow 0.25s ease;
 }
+
+.projects-page .project-thumb[data-size="small"] { grid-column: span 3; }
+.projects-page .project-thumb[data-size="large"] { grid-column: span 5; }
 
 .projects-page .project-thumb[data-thumbnail-ratio="4:3"] { --thumb-ratio: 4 / 3; }
 .projects-page .project-thumb[data-thumbnail-ratio="1:1"] { --thumb-ratio: 1 / 1; }
@@ -377,7 +382,7 @@ body.projects-page {
     .projects-page .project-thumb:hover {
         transform: translateY(-2px);
         border-color: var(--primary-color);
-        box-shadow: 0 3px 8px rgba(44, 44, 44, 0.10);
+
     }
 }
 
@@ -409,7 +414,7 @@ body.projects-page {
     background: var(--background-color);
     border: 1px solid var(--border-color);
     border-radius: 0;
-    box-shadow: 0 18px 48px rgba(44, 44, 44, 0.14);
+
 }
 
 .projects-page dialog.project-dialog[open] {
@@ -421,7 +426,7 @@ body.projects-page {
 
 .projects-page dialog.project-dialog::backdrop {
     background: rgba(44, 44, 44, 0.42);
-    backdrop-filter: blur(2px);
+
 }
 
 .projects-page dialog.project-dialog:focus-visible {
@@ -524,7 +529,7 @@ body.projects-page {
     }
 
     .projects-page .project-grid {
-        grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+        grid-template-columns: repeat(7, minmax(0, 1fr));
     }
 
     .projects-page .project-thumb > span {

@@ -34,6 +34,7 @@ export function safePath(path) {
 }
 export function gallery(projects) {
   if (!projects.length) return '<p>公開中のプロジェクトはありません。</p>';
+  const sizes = shuffle(["small", "medium", "large"]);
   const cards = shuffle(projects).map((project, index) => {
     const id = 'project-' + index;
     const title = escape(project.title);
@@ -45,16 +46,18 @@ export function gallery(projects) {
     const coverUrl = '/projects/media?file=' + encodeURIComponent(cover);
     const thumbnail = !cover ? '<span>'+title+'</span>'
       : /\.(mp4|webm|mov)$/i.test(cover)
-        ? '<video muted playsinline preload="metadata" aria-hidden="true" src="'+coverUrl+'#t=0.1"></video>'
+        ? '<video autoplay loop muted playsinline preload="metadata" aria-hidden="true" src="'+coverUrl+'#t=0.1"></video>'
         : '<img loading="lazy" alt="" src="'+coverUrl+'">';
-    const fields = ['client','role','description'].map(k => '<dt>'+k+'</dt><dd>'+escape(project[k])+'</dd>').join('');
+    const legacy = !project.year && String(project.description ?? '').match(/^(\d{4})年(?:[\s　]+|$)([\s\S]*)$/);
+    const details = {...project, year: project.year || legacy?.[1], description: legacy ? legacy[2] : project.description};
+    const fields = ['client','year','role','description'].filter(k => details[k]).map(k => '<dt>'+k+'</dt><dd>'+escape(details[k])+'</dd>').join('');
     const media = assets.map(m => {
       const src = '/projects/media?file=' + encodeURIComponent(m.path);
       return /\.(mp4|webm|mov)$/i.test(m.path)
-        ? '<video controls playsinline preload="none" aria-label="'+escape(m.alt)+'" src="'+src+'"></video>'
+        ? '<video controls muted playsinline preload="none" aria-label="'+escape(m.alt)+'" src="'+src+'"></video>'
         : '<img loading="lazy" alt="'+escape(m.alt)+'" src="'+src+'">';
     }).join('');
-    return '<button type="button" class="project-thumb"'+ratio+' aria-haspopup="dialog" aria-controls="'+id+'" aria-label="'+title+'">'+thumbnail+'</button>'+
+    return '<button type="button" class="project-thumb" data-size="'+sizes[index % sizes.length]+'"'+ratio+' aria-haspopup="dialog" aria-controls="'+id+'" aria-label="'+title+'">'+thumbnail+'</button>'+
       '<dialog class="project-dialog" id="'+id+'" aria-labelledby="'+id+'-title">'+
       '<button type="button" class="project-close" autofocus aria-label="閉じる">×</button>'+
       '<article class="project"><h2 id="'+id+'-title">'+title+'</h2><dl class="project-fields">'+fields+'</dl><div class="project-media">'+media+'</div></article></dialog>';

@@ -149,3 +149,12 @@ test('main.js randomizes text spans on projects page without profile elements an
     assert.ok(el.classes.size === 1);
   }
 });
+
+test('gallery separates legacy years and varies thumbnail sizes', () => {
+  const html = gallery([{description:'2024年　作品概要'}, {year:2025, description:'別の作品'}, {description:'2026年'}]);
+  assert.match(html, /<dt>year<\/dt><dd>2024<\/dd>/);
+  assert.match(html, /<dt>description<\/dt><dd>作品概要<\/dd>/);
+  assert.match(html, /<dt>year<\/dt><dd>2025<\/dd>/);
+  assert.match(html, /<dt>year<\/dt><dd>2026<\/dd>/);
+  assert.equal(new Set(html.match(/data-size="[^"]+"/g)).size, 3);
+});
