@@ -5,14 +5,15 @@ import vm from 'node:vm';
 import { PGlite } from '@electric-sql/pglite';
 import handler from '../api/projects.mjs';
 import { gallery, safePath, sessionActive, shuffle } from '../server/projects.mjs';
+import { configure } from './helpers.mjs';
 
 test('approval, single-use entry, private gallery and deadlines', async t => {
   const db = new PGlite();
   t.after(() => db.close());
-  await db.exec('create role anon; create role authenticated; create role service_role; create schema storage; create table storage.buckets(id text,name text,public boolean)');
+  await db.exec('create role anon; create role authenticated; create role service_role bypassrls; create schema storage; create table storage.buckets(id text primary key,name text,public boolean)');
   await db.exec(await readFile(new URL('../server/schema.sql',import.meta.url),'utf8'));
-  const origin = 'https://test.example';
-  Object.assign(process.env,{PROJECTS_ORIGIN:origin,PROJECTS_SECRET:'k'.repeat(32),SUPABASE_URL:'https://db.example',SUPABASE_SERVICE_ROLE_KEY:'service',RESEND_API_KEY:'mail',PROJECTS_FROM:'from@example.org',PROJECTS_OWNER:'owner@example.org'});
+  await db.exec('set role service_role');
+  const {PROJECTS_ORIGIN:origin} = configure(t);
   const messages = [];
   const nativeFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = nativeFetch; });
@@ -82,7 +83,7 @@ test('approval, single-use entry, private gallery and deadlines', async t => {
     assert.doesNotMatch(html,/<h1>Projects<\/h1>/);
     assert.match(html,/<nav class="site-nav"[^>]*><a href="https:\/\/k-moeto\.github\.io\/">プロフィール<\/a><span class="site-nav-sep" aria-hidden="true">\/<\/span><a href="\/projects" aria-current="page">プロジェクト<\/a><\/nav>/);
     assert.match(html,/<link rel="stylesheet" href="\/projects\.css\?v=5">/);
-    assert.match(html,/<script src="\/main\.js\?v=5" defer><\/script>/);
+    assert.match(html,/<script src="\/main\.js\?v=7" defer><\/script>/);
   }
   const end = Number(cookie.split('=')[1].split('.')[0]);
   assert.equal(sessionActive(process.env.PROJECTS_SECRET,cookie,end-1),true);
@@ -124,7 +125,7 @@ test('main.js randomizes text spans on projects page without profile elements an
   const indexHtml = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(indexHtml, /<nav id="projects-nav" class="site-nav"[^>]*>[\s\S]*<a href="\.\/" aria-current="page">プロフィール<\/a>\s*<span class="site-nav-sep" aria-hidden="true">\/<\/span>\s*<a href="https:\/\/k-moeto-portfolio\.vercel\.app\/projects" id="projects-link">プロジェクト<\/a>[\s\S]*<\/nav>/);
   assert.match(indexHtml, /style\.css\?v=4/);
-  assert.match(indexHtml, /main\.js\?v=6/);
+  assert.match(indexHtml, /main\.js\?v=7/);
   assert.doesNotMatch(indexHtml, /<nav[^>]*\bhidden\b/);
   const pending = await readFile(new URL('../projects/index.html', import.meta.url), 'utf8');
   assert.match(pending, /url=https:\/\/k-moeto-portfolio\.vercel\.app\/projects/);

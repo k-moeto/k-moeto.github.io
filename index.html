@@ -4,6 +4,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none';
+    script-src 'self' 'sha256-efFY0WRC1iAIqKoHYBsWndEPM8L476LavfnBts3l7p8=' https://www.googletagmanager.com;
+    style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com;
+    img-src 'self' https://placehold.co https://www.googletagmanager.com https://*.google-analytics.com;
+    connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com" />
 
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-E4P7F3BEP1"></script>
@@ -35,8 +41,7 @@
 
         <!-- 写真 -->
         <div class="profile-img-container" data-tag-open="<img>" data-tag-close="">
-          <img src="profile.webp" width="220" height="220" alt="プロフィール写真" class="profile-img"
-            onerror="this.onerror=null;this.src='https://placehold.co/220x220/cccccc/ffffff?text=Photo';" />
+          <img src="profile.webp" width="220" height="220" alt="プロフィール写真" class="profile-img" fetchpriority="high" />
         </div>
 
         <!-- 名前 -->
@@ -91,7 +96,7 @@
     </footer>
   </div>
 
-  <script src="main.js?v=6"></script>
+  <script src="main.js?v=7"></script>
 </body>
 
 </html>

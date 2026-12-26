@@ -1,4 +1,21 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const profile = document.querySelector('.profile-img');
+  if (profile) {
+    const fallback = () => { profile.src = 'https://placehold.co/220x220/cccccc/ffffff?text=Photo'; };
+    if (profile.complete) {
+      if (!profile.naturalWidth) fallback();
+    } else {
+      profile.addEventListener('error', fallback, { once: true });
+    }
+  }
+
+  // Keep one-time links out of the browser history once their forms have loaded.
+  if (document.querySelector('form input[type="hidden"][name="token"]')) {
+    const url = new URL(location.href);
+    url.searchParams.delete('token');
+    history.replaceState(history.state, '', url);
+  }
+
   const TAG_POOL = [
     'h1', 'h2', 'h3',
     'strong', 'b',

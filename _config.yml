@@ -1,0 +1,15 @@
+# Only the profile and the redirect under projects/ belong on GitHub Pages.
+exclude:
+  - api/
+  - server/
+  - scripts/
+  - tests/
+  - node_modules/
+  - public/
+  - 作品/
+  - package.json
+  - package-lock.json
+  - vercel.json
+  - projects-ui.js
+  - projects.css
+  - README.md

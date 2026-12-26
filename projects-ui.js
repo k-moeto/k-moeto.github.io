@@ -10,24 +10,47 @@ if (entryForm) {
   openProjects();
 }
 
-document.querySelectorAll('.project-thumb').forEach(thumb => {
-  const dialog = document.getElementById(thumb.getAttribute('aria-controls'));
-  const observer = new IntersectionObserver(entries => {
+// Dialogs that have never been opened need no observers or media requests.
+function observeMedia(dialog, media) {
+  const videos = media.querySelectorAll('video');
+  const pending = media.querySelectorAll('[data-src]');
+  const playback = videos.length ? new IntersectionObserver(entries => {
     for (const {target, isIntersecting} of entries) {
       if (isIntersecting && dialog.open) target.play().catch(() => {});
       else target.pause();
     }
-  }, {root: dialog, threshold: 0.25});
-  const loader = new IntersectionObserver(entries => {
+  }, {root: dialog, threshold: 0.25}) : null;
+  const loader = pending.length ? new IntersectionObserver(entries => {
     for (const {target, isIntersecting} of entries) {
-      if (!dialog.open || !isIntersecting) continue;
-      target.src = target.dataset.src;
-      target.removeAttribute('data-src');
+      if (!dialog.open || !isIntersecting || !target.hasAttribute('data-src')) continue;
+      const url = target.dataset.src;
       loader.unobserve(target);
-      if (target.matches('video')) observer.observe(target);
+      target.removeAttribute('data-src');
+      // Retry a failed load on the next open, never in a tight error loop.
+      target.addEventListener('error', () => {
+        playback?.unobserve(target);
+        target.removeAttribute('src');
+        target.dataset.src = url;
+      }, {once: true});
+      target.src = url;
+      if (target.matches('video')) playback.observe(target);
     }
-  }, {root: dialog, rootMargin: '180px 0px'});
-  const videos = dialog.querySelectorAll('video');
+  }, {root: dialog, rootMargin: '180px 0px'}) : null;
+
+  videos.forEach(video => {
+    video.muted = true;
+    if (!video.hasAttribute('data-src')) playback.observe(video);
+  });
+  pending.forEach(asset => loader.observe(asset));
+  dialog.addEventListener('close', () => {
+    loader?.disconnect();
+    playback?.disconnect();
+    videos.forEach(video => video.pause());
+  }, {once: true});
+}
+
+document.querySelectorAll('.project-thumb').forEach(thumb => {
+  const dialog = document.getElementById(thumb.getAttribute('aria-controls'));
   thumb.addEventListener('click', () => {
     const media = dialog.querySelector('.project-media');
     const previous = Array.from(media.children);
@@ -46,11 +69,7 @@ document.querySelectorAll('.project-thumb').forEach(thumb => {
     dialog.dataset.layout = layouts[Math.floor(Math.random() * layouts.length)];
     dialog.showModal();
     dialog.scrollTop = 0;
-    videos.forEach(video => {
-      video.muted = true;
-      if (!video.hasAttribute('data-src')) observer.observe(video);
-    });
-    media.querySelectorAll('[data-src]').forEach(asset => loader.observe(asset));
+    observeMedia(dialog, media);
   });
   dialog.querySelector('.project-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => {
@@ -59,10 +78,5 @@ document.querySelectorAll('.project-thumb').forEach(thumb => {
     if (event.clientX < bounds.left || event.clientX > bounds.right ||
         event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
   });
-  dialog.addEventListener('close', () => {
-    loader.disconnect();
-    observer.disconnect();
-    videos.forEach(video => video.pause());
-    thumb.focus();
-  });
+  dialog.addEventListener('close', () => thumb.focus());
 });

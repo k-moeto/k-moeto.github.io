@@ -1,0 +1,9 @@
+.env*
+.DS_Store
+.worktrees/
+node_modules/
+public/
+tests/
+作品/
+_config.yml
+README.md

@@ -23,8 +23,12 @@ test('notification goes to PROJECTS_NOTIFY_TO and deny silently removes the pend
       assert.equal(opts.method, 'DELETE');
       deleted.push(url);
       const digest = new URL(url).searchParams.get('approval_hash')?.replace('eq.', '');
-      if (pending.get(digest) === 'pending') pending.delete(digest);
-      return Response.json({});
+      assert.equal(opts.headers.Prefer, 'return=representation');
+      assert.equal(new URL(url).searchParams.get('select'), 'id');
+      assert.match(new URL(url).searchParams.get('requested_at'), /^gt\./);
+      if (pending.get(digest) !== 'pending') return Response.json([]);
+      pending.delete(digest);
+      return Response.json([{id:'00000000-0000-4000-8000-000000000001'}]);
     }
     const rpc = url.split('/rpc/')[1];
     const args = JSON.parse(opts.body);
@@ -60,6 +64,7 @@ test('notification goes to PROJECTS_NOTIFY_TO and deny silently removes the pend
   assert.match(denied.text, /申請を拒否しました/);
   assert.equal(pending.has(digest), false);
   assert.equal(deleted.length, 1);
+  assert.equal((await call('POST', '/projects/deny', {token:denyToken})).statusCode, 410);
   // No mail to the applicant, and approval after denial no longer works.
   assert.equal(messages.length, 1);
   const lateApprove = await call('POST', '/projects/approve', { token: approveToken });
@@ -73,4 +78,6 @@ test('notification goes to PROJECTS_NOTIFY_TO and deny silently removes the pend
   const approval = await call('POST', '/projects/approve', { token: token2 });
   assert.match(approval.text, /guest@example\.org/);
   assert.match(approval.text, /enter\?token=/);
+  assert.equal((await call('POST', '/projects/deny', {token:token2})).statusCode, 410);
+  assert.equal(pending.get(createHash('sha256').update(token2).digest('hex')), 'approved');
 });

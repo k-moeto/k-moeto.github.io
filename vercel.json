@@ -1,8 +1,23 @@
 {
-  "buildCommand": "mkdir -p public && cp index.html main.js style.css projects.css projects-ui.js profile.webp public/",
+  "buildCommand": "npm run build",
   "outputDirectory": "public",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "strict-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+      ]
+    }
+  ],
+  "functions": {
+    "api/project-media.mjs": { "supportsCancellation": true }
+  },
   "rewrites": [
     { "source": "/projects", "destination": "/api/projects" },
+    { "source": "/projects/media", "destination": "/api/project-media" },
     { "source": "/projects/:action", "destination": "/api/projects?action=:action" }
   ]
 }
